@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corago prototype</title>
-<meta name="claude:search" content="A clickable mobile app prototype for Corago, an app for sending the things people find hard to say, such as a hug, a thank-you, an apology or a call request. Rewards can be money or promises. Messages arrive as sealed envelopes, some from mystery senders, and a heart book keeps received words, sent messages and promises. A play screen for bored moments has a locked daily question, dare cards, games and time capsules, private circles for neighbours and colleagues, plus daily stories, courage practice, AI role-play and unsent letters, in plum, coral and rosé.">
+<meta name="claude:search" content="A clickable mobile app prototype for Corago, an app for sending the things people find hard to say, such as a hug, a thank-you, an apology or a call request. Rewards can be money or promises. New users pick their age: adults confirm with MitID and get the full app, 14 to 17 year olds get the safer Corago Ung, and a first question tailors the home screen to a partner, friends, family or colleagues. Messages arrive as sealed envelopes, and a heart book keeps received words, sent messages and promises. An AI coach helps people find their own words but never writes the message. A play screen for bored moments has a locked daily question, dare cards, games and time capsules, private circles for neighbours and colleagues, plus daily stories, courage practice, AI role-play and unsent letters, in plum, coral and rosé.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -52,6 +52,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .tile .ic{width:46px;height:46px;border-radius:16px;background:linear-gradient(160deg,#FFF1F2,#EDE5F7);display:grid;place-items:center;color:var(--plum)}
 .tile.sel{outline:3px solid var(--coral)}
 .tile.calm .ic{background:var(--calm);color:var(--calmink)}
+.hgrid{position:relative;width:100%;max-width:360px;aspect-ratio:360/330;margin:4px auto 0}
+.hgrid>svg{position:absolute;inset:0;width:100%;height:100%}
+.hgrid path{fill:#fff;fill-opacity:.55;stroke:var(--coral);stroke-opacity:.5;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.hb{position:absolute;width:18.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;color:var(--plum);font-weight:800;font-size:11px;line-height:1.1;text-align:center;box-shadow:0 10px 20px -14px #2b1b3d88;transition:transform .15s}
+.hb:active{transform:translate(-50%,-50%) scale(.94)}
+.hb svg{width:20px;height:20px;flex:none}
+.hb:disabled{opacity:.3;cursor:default}
 .people{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
 .person{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:70px;font-size:13px;font-weight:800}
 .av{width:58px;height:58px;border-radius:29px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff}
@@ -143,6 +150,9 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .aihead{padding:16px 18px 0}
 .aibadge{display:inline-flex;align-items:center;gap:6px;background:var(--pill);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:800}
 .seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dotc{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:-1px}
+.tag{display:inline-block;background:#FDEBEC;color:#b3303a;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900;margin-left:6px}
 .seg button:disabled{opacity:.4;cursor:default}
 .nudge .av{width:44px;height:44px;font-size:17px;flex:none}
 .lock{display:flex;gap:8px;align-items:center;background:var(--pill);border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:700;font-size:14px}
@@ -190,7 +200,8 @@ const IC = {
   svaer: '<path d="M9 11h6v10H9z"/><path d="M12 3c-2 3-2 5 0 6 2-1 2-3 0-6z"/>',
   tillykke: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-1.5-3.5-5.5-4-5.5-1.5S9.5 9 12 9c2.5 0 5.5 0 5.5-1.5S13.5 5.5 12 9z"/>',
   spil: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/>',
-  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  hjerte: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
 };
 const TYPES = [
   {id:'kram', n:'Kram', s:['Kom her, jeg trænger til et kram.','Et kram fra mig, bare fordi.','Jeg sender et kram, indtil jeg kan give dig et rigtigt.']},
@@ -202,6 +213,7 @@ const TYPES = [
   {id:'savner', n:'Jeg savner dig', s:['Jeg savner dig.','Det er for længe siden. Jeg savner dig.','Huset er stille uden dig.']},
   {id:'stolt', n:'Stolt af dig', s:['Jeg er så stolt af dig.','Du klarede det. Jeg er stolt.','Jeg ser, hvor hårdt du arbejder.']},
   {id:'tillykke', n:'Tillykke', s:['Tillykke med dagen! Du fortjener det bedste.','Hip hip hurra for dig i dag.','Tillykke! Jeg er glad for, at du findes.']},
+  {id:'hjerte', n:'Fra hjertet', s:['Du betyder mere for mig, end jeg får sagt.','Jeg ville bare sige det, mens jeg tør.','Fra mit hjerte til dit: tak for dig.']},
   {id:'svaer', n:'Svær dag', calm:true, s:['Jeg tænker på dig i dag.','Du behøver ikke svare. Jeg er her.','Jeg kommer forbi med mad, hvis du vil.']}
 ];
 const T = id => TYPES.find(t => t.id === id);
@@ -216,19 +228,30 @@ const PEOPLE = [
 ];
 const P = id => PEOPLE.find(p => p.id === id);
 const ALL = TYPES.map(t => t.id);
-const CLOSE = ['kram','undskyld','tak','ring','savner','stolt','tillykke','svaer'];
+const CLOSE = ['kram','undskyld','tak','ring','savner','stolt','tillykke','hjerte','svaer'];
+const HEART = [['dare',50,29.1],['kys',62.8,11.5],['date',83,15.2],['savner',90.2,36.2],['ring',78.7,55.8],['tak',62.5,71.3],['hjerte',50,90],['stolt',37.4,71.3],['undskyld',21.3,55.7],['svaer',9.8,36.2],['tillykke',17,15.2],['kram',37.3,11.5]];
+const HPATH = 'M180.0,96.2 L180.3,93.3 L182.2,85.1 L187.3,73.1 L196.3,59.6 L209.7,46.9 L226.8,37.5 L246.8,33.2 L267.9,34.9 L288.2,42.8 L305.6,56.3 L318.4,74.0 L325.2,94.5 L325.2,116.3 L318.4,138.1 L305.6,159.2 L288.2,179.2 L267.9,198.3 L246.8,216.4 L226.8,233.8 L209.7,250.2 L196.3,265.2 L187.3,278.2 L182.2,288.3 L180.3,294.8 L180.0,297.0 L179.7,294.8 L177.8,288.3 L172.7,278.2 L163.7,265.2 L150.3,250.2 L133.2,233.8 L113.2,216.4 L92.1,198.3 L71.8,179.2 L54.4,159.2 L41.6,138.1 L34.8,116.3 L34.8,94.5 L41.6,74.0 L54.4,56.3 L71.8,42.8 L92.1,34.9 L113.2,33.2 L133.2,37.5 L150.3,46.9 L163.7,59.6 L172.7,73.1 L177.8,85.1 L179.7,93.3 Z';
+function heartPick(rel){
+  const fills = ['#FBE4EC','#F9D2DA','#F7B7C0','#F4949D','#F2737C'];
+  return `<div class="hgrid"><svg viewBox="0 0 360 330" aria-hidden="true"><path d="${HPATH}"/></svg>${HEART.map(([id,x,y]) => { const d = id==='dare', off = !d && ((rel && !allowsType(rel, id)) || (TEEN() && TEEN_BLOCK.includes(id))); return `<button class="hb"${off ? ' disabled' : ''} style="left:${x}%;top:${y}%;background:${fills[Math.min(4, Math.floor(y / 20))]}" data-a="${d ? 'dareq' : 'pick'}"${d ? '' : ` data-v="${id}"`}>${ico(d ? IC.spil : IC[id])}<span>${d ? 'Tør du?' : esc(T(id).n)}</span></button>`; }).join('')}</div>`;
+}
 const BOUNDS = {
   kaereste:{n:'Kæreste', types:ALL, money:true, lofte:true, line:'Alt er åbent mellem kærester. Ingen belønning på kram og kys.'},
   familie:{n:'Familie', types:CLOSE, money:true, lofte:true, line:'I familien er der nærhed, ikke romantik. Ikke kys og ikke date.'},
   ven:{n:'Ven', types:CLOSE, money:true, lofte:true, line:'En ven kan få nærhed, men ikke kys og ikke date. Gerne løfter og penge som belønning.'},
-  traening:{n:'Træning', types:['tak','ring','stolt','undskyld','tillykke'], money:true, lofte:true, line:'Med en træningsmakker: tak, stolthed, undskyld eller et opkald, og gerne udfordringer med belønning.'},
-  studie:{n:'Studie', types:['kram','undskyld','tak','ring','stolt','tillykke'], money:false, lofte:true, line:'På studiet: kram, tak, undskyld, stolthed eller et opkald. Belønning som løfter, fx en kaffe, ikke penge.'},
-  arbejde:{n:'Arbejde', types:['undskyld','tak','ring','stolt','tillykke'], money:false, lofte:true, line:'På arbejdet: tak, undskyld, stolthed eller et opkald. Ingen kram. Belønning som løfter, fx kage til teamet, ikke penge.'},
+  traening:{n:'Træning', types:['tak','ring','stolt','undskyld','tillykke','hjerte'], money:true, lofte:true, line:'Med en træningsmakker: tak, stolthed, undskyld eller et opkald, og gerne udfordringer med belønning.'},
+  studie:{n:'Studie', types:['kram','undskyld','tak','ring','stolt','tillykke','hjerte'], money:false, lofte:true, line:'På studiet: kram, tak, undskyld, stolthed eller et opkald. Belønning som løfter, fx en kaffe, ikke penge.'},
+  arbejde:{n:'Arbejde', types:['undskyld','tak','ring','stolt','tillykke','hjerte'], money:false, lofte:true, line:'På arbejdet: tak, undskyld, stolthed eller et opkald. Ingen kram. Belønning som løfter, fx kage til teamet, ikke penge.'},
   ny:{n:'Ny kontakt', types:['tak','ring','stolt'], money:false, lofte:false, line:'En ny kontakt kan kun sende tak, stolthed eller et opkald, og de skal først sige ja til dig.'}
 };
-const allowsType = (rel, id) => BOUNDS[rel].types.includes(id);
+const TEEN = () => S.age==='ung';
+const TEEN_OK = ['mor','jonas','emma'];
+const TEEN_BLOCK = ['kys','date'];
+const vis = () => TEEN() ? PEOPLE.filter(p => TEEN_OK.includes(p.id)) : PEOPLE;
+const okFrom = id => !TEEN() || TEEN_OK.includes(id);
+const allowsType = (rel, id) => BOUNDS[rel].types.includes(id) && !(TEEN() && TEEN_BLOCK.includes(id));
 const allowsBoost = (rel, id) => { if (id && !allowsType(rel, id)) return false; if (id==='kram' || id==='kys') return false; return BOUNDS[rel].money || BOUNDS[rel].lofte; };
-const allowsMoney = (rel, id) => allowsBoost(rel, id) && BOUNDS[rel].money;
+const allowsMoney = (rel, id) => allowsBoost(rel, id) && BOUNDS[rel].money && !TEEN();
 const PARTNER_ASK = [
   {id:'kram', label:'Bed om et kram', text:'Jeg trænger til et kram fra dig.'},
   {id:'kys', label:'Bed om et kys', text:'Må jeg få et kys?'},
@@ -274,13 +297,46 @@ const REMIND = [
 ];
 const promiseRow = x => { const p = P(x.p); return `<div class="row" style="margin-top:8px">${av(p)}<div style="flex:1"><b>${esc(x.what)} ${x.dir==='in' ? 'fra' : 'til'} ${esc(p.n)}</b><p class="muted" style="font-size:14px">${esc(x.why)}</p></div>${x.done ? '<span class="done" style="padding:8px 12px">Indfriet</span>' : `<button class="chip on" data-a="indfri" data-v="${x.id}">${x.dir==='in' ? 'Indfriet' : 'Givet'}</button>`}</div>`; };
 
+const PARTNER = 'mie';
+const HP = 'M0 28 C -28 10, -38 -4, -34 -16 C -30 -28, -12 -32, 0 -18 C 12 -32, 30 -28, 34 -16 C 38 -4, 28 10, 0 28 Z';
+function splitHeart(a, b, w, id){
+  const m = Math.max(a, b, 1), fa = a / m, fb = b / m;
+  return `<svg viewBox="-40 -34 80 66" width="${w}" height="${Math.round(w * .83)}" aria-hidden="true"><defs><clipPath id="${id}"><path d="${HP}"/></clipPath></defs><g clip-path="url(#${id})"><rect x="-40" y="-34" width="80" height="66" fill="#EDE5F7"/><rect x="-40" y="${-34 + 66 * (1 - fa)}" width="40" height="${66 * fa}" fill="#E8505B"/><rect x="0" y="${-34 + 66 * (1 - fb)}" width="40" height="${66 * fb}" fill="#7A5BA6"/></g><path d="M0 -18V28" stroke="#fff" stroke-width="2"/><path d="${HP}" fill="none" stroke="#2B1B3D" stroke-width="2.5"/></svg>`;
+}
+const iniCount = () => { const a = S.ini.log.filter(x => x.who==='lars').length; return [a, S.ini.log.length - a]; };
+function iniCard(){
+  if (!S.set.ini) return '';
+  const p = P(PARTNER), last = S.ini.log[0], mine = last.who==='lars', [a, b] = iniCount();
+  return `<div class="nudge"><button data-a="osopen" aria-label="Se hvem der tager initiativ" style="background:none;padding:0;flex:none">${splitHeart(a, b, 56, 'shh')}</button><p class="t">Hvis tur? ${mine ? esc(p.n) + 's tur' : 'Din tur'}<small>${mine ? 'Du' : esc(p.n)} inviterede sidst · ${esc(last.when.toLowerCase())}</small></p>${mine ? '<button data-a="osopen" style="background:var(--pill);color:var(--plum)">Se jer</button>' : `<button data-a="invite">Inviter ${esc(p.n)}</button>`}</div>`;
+}
+function osBody(){
+  const p = P(PARTNER), [a, b] = iniCount(), last = S.ini.log[0];
+  const line = a===b ? 'Perfekt balance. I skiftes fint til at tage initiativ.' : a < b ? `${esc(p.n)} har taget lidt flere initiativer på det seneste. Måske er det tid til en overraskelse?` : `Du har taget flest initiativer på det seneste. Godt gået, og giv ${esc(p.n)} plads til at invitere næste gang.`;
+  return `<div class="panel" style="text-align:center"><p class="muted" style="font-size:13px">Hvem tager initiativ?</p><div style="margin-top:8px">${splitHeart(a, b, 150, 'shb')}</div>
+  <div style="display:flex;justify-content:center;gap:20px;margin-top:8px;font-weight:800"><span><span class="dotc" style="background:#E8505B"></span>Dig ${a}</span><span><span class="dotc" style="background:#7A5BA6"></span>${esc(p.n)} ${b}</span></div>
+  <p class="note">${line} Når begge halvdele er fyldt, er der balance.</p>
+  <div class="done" style="margin-top:12px">${last.who==='lars' ? `Du inviterede sidst. Nu er det ${esc(p.n)}s tur.` : `${esc(p.n)} inviterede sidst. Nu er det din tur.`}</div>
+  ${last.who==='lars' ? '' : `<div style="margin-top:10px"><button class="btn" data-a="invite">${H('#fff',20)} Inviter ${esc(p.n)} på date</button></div>`}</div>
+  <div class="goal"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Date-streak</b><span class="streak">${H('var(--coral)',14)} ${S.ini.streak} uger i træk</span></div><p class="muted" style="font-size:14px;margin-top:4px">Mindst én date om ugen. Streaken holder kun, hvis I skiftes til at invitere.</p></div>
+  <div class="panel"><b>Log et initiativ</b><p class="muted" style="font-size:14px;margin-top:4px">Også dem uden for appen, fx en spontan middag.</p><div class="chips" style="margin-top:10px"><button class="chip on" data-a="inilog" data-v="lars">Jeg inviterede</button><button class="chip" data-a="inilog" data-v="${PARTNER}">${esc(p.n)} inviterede</button></div></div>
+  <h2>Jeres initiativer</h2><div class="feed">${S.ini.log.map(x => `<div class="row">${x.who==='lars' ? '<span class="av" style="background:#E8505B">L</span>' : av(p)}<div style="flex:1"><b>${x.who==='lars' ? 'Dig' : esc(p.n)}</b>${x.sur ? '<span class="tag">Overraskelse</span>' : ''}<p class="muted" style="font-size:14px">${esc(x.what)} · ${esc(x.when)}</p></div></div>`).join('')}</div>
+  <p class="note">Kun for kærester, og I har begge sagt ja. Det handler om at fejre jer, ikke om at føre regnskab. Slå det fra under Tryghed.</p>`;
+}
+
 let S = {
-  scr:'start', tab:'home', toast:'', adult:false, undo:null,
+  scr:'start', tab:'home', toast:'', adult:false, undo:null, focus:null, age:null, mitid:false, ungv:false,
   c:NEWC(), opened:null, bookTab:'faet', pid:3,
   promises:[
     {id:1, dir:'in', p:'emma', what:'Kaffe', why:'For hjælpen med eksamensnoterne'},
     {id:2, dir:'out', p:'mie', what:'Aftensmad', why:'Hun løb sine første 10 km'}
   ],
+  ini:{streak:8, log:[
+    {who:'mie', what:'Date: middag og vin hjemme hos hende', when:'For 3 uger siden', sur:true},
+    {who:'lars', what:'Date: biograf og burger', when:'For 5 uger siden'},
+    {who:'mie', what:'Date: gåtur ved stranden', when:'For 7 uger siden'},
+    {who:'mie', what:'Weekendtur til Skagen', when:'I oktober', sur:true},
+    {who:'lars', what:'Date: brunch i byen', when:'I oktober'}
+  ]},
   goal:{n:12}, q:{to:'mie', ans:'', done:false, their:'At du lavede kaffe til mig i morges, uden at jeg bad om det.'},
   dare:null, game:{i:0, m:0}, cap:{text:'', to:'mie', m:1}, caps:[],
   kid:null, kinv:false, kc:{mode:null, text:'', to:null, anon:true}, nk:{n:'', kind:'arbejde'},
@@ -306,14 +362,14 @@ let S = {
   sent:[
     {to:'chef', type:'tak', text:'Tak for hjælpen, det betød meget.', when:'Mandag', reply:'Tak! Det gjorde min dag.'}
   ],
-  set:{contacts:true, quiet:true, work:true, sound:true, remind:true},
+  set:{contacts:true, quiet:true, work:true, sound:true, remind:true, ini:true},
   jar:[
     {from:'mor', type:'stolt', text:'Jeg er så stolt af den mand, du er blevet.', th:'plum', when:'November'},
     {from:'chef', type:'tak', text:'Tak! Det gjorde min dag.', th:'rose', when:'Mandag'},
     {from:'jonas', type:'tak', text:'Tak fordi du hjalp mig med at flytte.', th:'sunset', when:'Oktober'},
     {from:'mie', type:'savner', text:'Huset er stille uden dig.', th:'night', when:'Oktober'}
   ], jarN:23,
-  chat:[{role:'assistant', content:'Hej Lars. Jeg er Corago AI, din personlige sparringspartner. Fortæl mig, hvad du gerne vil sige, og til hvem, så hjælper jeg dig med at finde ordene. Du kan også bare stille et spørgsmål.'}],
+  chat:[{role:'assistant', content:'Hej Lars. Jeg er Corago AI, din coach. Fortæl mig, hvad du gerne vil sige, og til hvem. Så stiller jeg spørgsmål og giver dig feedback, indtil du selv har fundet ordene. Jeg skriver aldrig beskeden for dig, for i Corago kommer ordene fra dit hjerte.'}],
   busy:false, ai:undefined
 };
 const SYS = `Du er Corago AI, sparringspartneren i appen Corago, en app hvor man sender det, der er svært at sige: kram, kys, date, undskyld, tak, "ring til mig", "jeg savner dig", "jeg er stolt af dig" og beskeder på svære dage.
@@ -321,9 +377,11 @@ Alle brugere er voksne over 18 år.
 Belønninger kan være løfter (kaffe, kage, aftensmad, en tjeneste) eller penge. Hvis brugeren spørger "Hvem skylder jeg noget?", så stil et par blide spørgsmål, der hjælper dem med at finde nogen, de bør sige tak, undskyld eller "jeg savner dig" til.
 Hvis brugeren vil øve en svær samtale, så spil den anden person kort og realistisk, og giv bagefter et kort råd om, hvad der virkede.
 Svar altid på dansk, varmt, kort og konkret (højst 6 korte linjer plus forslag). Stil gerne ét opklarende spørgsmål, hvis det hjælper.
-Hjælp brugeren med at sige det, de ikke tør: find ordene, vælg tonen, tænk over modtageren. Du må også svare på almindelige spørgsmål.
-Når du foreslår en færdig besked, skriv hver på sin egen linje, der starter med "Forslag: " efterfulgt af beskeden (højst 3 forslag, hver under 25 ord).
+Du er en coach, ikke en skribent. Hjælp brugeren med selv at sige det, de ikke tør: stil spørgsmål om, hvad de føler, hvad de vil opnå, og hvordan modtageren har det, og giv feedback på tone og timing.
+VIGTIGT: Du skriver ALDRIG den færdige besked, og du foreslår aldrig sætninger eller tekst, brugeren kan kopiere og sende. Hvis brugeren beder dig skrive den, så sig venligt, at ordene skal komme fra dem selv, og stil et spørgsmål, der hjælper dem i gang. Når brugeren selv har skrevet et udkast, må du give feedback på det (fx "det kan lyde lidt hårdt" eller "det er tydeligt og varmt"), men du skriver det ikke om for dem.
+Du må også svare på almindelige spørgsmål.
 Du er ikke psykolog eller læge. Hvis nogen skriver om selvmordstanker eller er i krise, så vis omsorg og henvis til Livslinien på 70 201 201 eller 112 ved akut fare.`;
+const TEENSYS = '\nBRUGEREN ER 14-17 ÅR (Corago Ung). Tal børnevenligt, trygt og enkelt. Ingen romantik, dates, kys eller penge. Opfordr til at tale med en voksen, de stoler på, hvis noget er alvorligt. Ved mobning, overgreb, selvskade eller krise: vis omsorg og henvis til BørneTelefonen på 116 111 eller 112 ved akut fare.';
 const R = (v, x) => ({v, x});
 const REPLIES = {
   kram:[R('ja','Ja, kom her 🤗'), R('senere','Ikke lige nu – senere?'), R('nej','Nej tak ❤️')],
@@ -335,6 +393,7 @@ const REPLIES = {
   savner:[R('ja','Jeg savner også dig'), R('senere','Vi ses snart')],
   stolt:[R('ja','Tak, det gør mig glad'), R('ja','Det var hårdt')],
   tillykke:[R('ja','Tusind tak! 🎉'), R('ja','Du er den bedste')],
+  hjerte:[R('ja','Det rørte mig ❤️'), R('ja','Du betyder også meget for mig')],
   svaer:[R('ja','Tak fordi du tænker på mig'), R('ja','Det betyder meget')]
 };
 const shownReply = r => r.v==='nej' ? 'Ikke lige nu' : r.x;
@@ -392,7 +451,7 @@ const NUDGES = [['Hvem fik dig til at smile i denne uge?','tak','Send en tak'],[
 
 function go(scr){ S.scr = scr; render(); $('.scr') && ($('.scr').scrollTop = 0); }
 function toast(t){ S.toast = t; render(); clearTimeout(go.t); go.t = setTimeout(() => { S.toast=''; render(); }, Math.max(2400, t.length * 45)); }
-const unread = () => S.inbox.filter(r => !r.ans).length;
+const unread = () => S.inbox.filter(r => !r.ans && okFrom(r.from) && !(TEEN() && r.anon)).length;
 
 function tabs(){
   const b = (id, label, ic) => `<button data-a="tab" data-v="${id}" class="${S.tab===id && S.scr==='main'?'on':''}" aria-label="${label}">${ico(ic)}<span>${label}</span>${id==='inbox'&&unread()?`<span class="badge">${unread()}</span>`:''}</button>`;
@@ -406,11 +465,12 @@ function tabs(){
 function greet(){ const h = new Date().getHours(); return h < 10 ? 'Godmorgen' : h < 17 ? 'Goddag' : 'Godaften'; }
 function jar(){
   const t = S.bookTab, back = `<button class="back" data-a="tab" data-v="home" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button>`;
-  const seg = `<div class="seg seg3">${[['faet','Fået'],['givet','Givet'],['lofter','Løfter']].map(([k,n]) => `<button class="${t===k?'on':''}" data-a="book" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const seg = `<div class="seg seg4">${[['faet','Fået'],['givet','Givet'],['lofter','Løfter']].concat(TEEN() ? [] : [['os','Os to']]).map(([k,n]) => `<button class="${t===k?'on':''}" data-a="book" data-v="${k}">${n}</button>`).join('')}</div>`;
   let body;
-  if (t==='faet') body = `<p class="muted" style="margin-top:14px">${S.jarN} varme ord i år. Her er de nyeste.</p><div class="jarw">${S.jar.map((j,i) => card(j.th, j.type, j.text, P(j.from).n, '', i===0 && S.opened==='jar' ? 'unfold' : '')).join('')}</div>`;
-  else if (t==='givet') body = `<p class="muted" style="margin-top:14px">Det, du har turdet sige.</p><div class="jarw">${S.sent.map(s => card(s.th, s.type, s.text, 'Lars', P(s.to).n)).join('')}</div>`;
-  else { const inn = S.promises.filter(x => x.dir==='in'), out = S.promises.filter(x => x.dir==='out');
+  if (t==='faet') body = `<p class="muted" style="margin-top:14px">${S.jarN} varme ord i år. Her er de nyeste.</p><div class="jarw">${S.jar.filter(j => okFrom(j.from)).map((j,i) => card(j.th, j.type, j.text, P(j.from).n, '', i===0 && S.opened==='jar' ? 'unfold' : '')).join('')}</div>`;
+  else if (t==='givet') body = `<p class="muted" style="margin-top:14px">Det, du har turdet sige.</p><div class="jarw">${S.sent.filter(s => okFrom(s.to)).map(s => card(s.th, s.type, s.text, 'Lars', P(s.to).n)).join('')}</div>`;
+  else if (t==='os') body = osBody();
+  else { const inn = S.promises.filter(x => x.dir==='in' && okFrom(x.p)), out = S.promises.filter(x => x.dir==='out' && okFrom(x.p));
     body = `<h2>Til gode</h2>${inn.length ? inn.map(promiseRow).join('') : '<p class="muted">Ingen løfter til gode lige nu.</p>'}<h2>Du skylder</h2>${out.length ? out.map(promiseRow).join('') : '<p class="muted">Du skylder ingen noget.</p>'}`; }
   return `<div class="scr"><div class="top">${back}<b>Hjertebogen</b></div>
   <h1>Alt det varme mellem jer</h1>${seg}${body}
@@ -453,9 +513,9 @@ function kreds(){
   <p class="sample">Prototype med eksempeldata</p></div>`;
 }
 function leg(){
-  const q = S.q, qp = P(q.to), g = S.game, back = `<button class="back" data-a="tab" data-v="home" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button>`;
+  const q = S.q, qp = P(TEEN() ? 'jonas' : q.to), g = S.game, back = `<button class="back" data-a="tab" data-v="home" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button>`;
   const qbox = q.done
-    ? `<p class="muted" style="font-size:13px">Dagens spørgsmål · låst op</p><b style="font-size:19px">${esc(DQ)}</b><p style="margin-top:12px"><b>Dig:</b> ${esc(q.ans)}</p><p style="margin-top:6px"><b>${esc(qp.n)}:</b> ${esc(q.their)}</p>`
+    ? `<p class="muted" style="font-size:13px">Dagens spørgsmål · låst op</p><b style="font-size:19px">${esc(DQ)}</b><p style="margin-top:12px"><b>Dig:</b> ${esc(q.ans)}</p><p style="margin-top:6px"><b>${esc(qp.n)}:</b> ${esc(TEEN() ? 'Da du hjalp mig med matematik i går.' : q.their)}</p>`
     : `<p class="muted" style="font-size:13px">Dagens spørgsmål</p><b style="font-size:19px">${esc(DQ)}</b><div class="lock">${ico(IC.lock)}<span>${esc(qp.n)} har svaret. Svaret låses op, når du også har svaret.</span></div><label class="l" for="qa">Dit svar til ${esc(qp.n)}</label><textarea id="qa" placeholder="Skriv dit svar …">${esc(q.ans)}</textarea><div style="margin-top:12px"><button class="btn" data-a="qsend" ${q.ans.trim() ? '' : 'disabled'}>Svar og lås op</button></div>`;
   const game = g.i < GAME.length
     ? `<p class="muted" style="font-size:14px;margin-top:4px">Valg ${g.i+1} af ${GAME.length}. Gæt, hvad Mie har valgt.</p><div class="pair">${GAME[g.i].map((x,k) => `<button data-a="gp" data-v="${k}">${esc(x)}</button>`).join('')}</div>`
@@ -463,39 +523,59 @@ function leg(){
   return `<div class="scr"><div class="top">${back}<b>Leg</b></div>
   <h1>Keder du dig?</h1><p class="muted">Leg, øv og vær modig, også når du er alene.</p>
   <div class="panel">${qbox}</div>
-  <div class="panel"><b>Dagens modige</b><p class="muted" style="font-size:14px;margin-top:4px">Anonyme, udvalgte beskeder fra andre voksne. Ingen navne og ingen følgere.</p>${MODIGE.map(m => `<div class="row" style="margin-top:10px;box-shadow:none;background:var(--bg)"><p style="flex:1;font-weight:700">“${esc(m.t)}”</p><button class="chip ${S.modige[m.id]?'on':''}" data-a="mheart" data-v="${m.id}" aria-pressed="${!!S.modige[m.id]}" aria-label="Send et hjerte">${H(S.modige[m.id]?'#fff':'var(--coral)',18)}</button></div>`).join('')}<div class="chips" style="margin-top:12px"><button class="chip" data-a="toast" data-v="Din historie bliver læst af en moderator og vises uden navn, hvis den bliver valgt.">Del din egen anonymt</button></div></div>
+  ${TEEN() ? '' : `<div class="panel"><b>Dagens modige</b><p class="muted" style="font-size:14px;margin-top:4px">Anonyme, udvalgte beskeder fra andre voksne. Ingen navne og ingen følgere.</p>${MODIGE.map(m => `<div class="row" style="margin-top:10px;box-shadow:none;background:var(--bg)"><p style="flex:1;font-weight:700">“${esc(m.t)}”</p><button class="chip ${S.modige[m.id]?'on':''}" data-a="mheart" data-v="${m.id}" aria-pressed="${!!S.modige[m.id]}" aria-label="Send et hjerte">${H(S.modige[m.id]?'#fff':'var(--coral)',18)}</button></div>`).join('')}<div class="chips" style="margin-top:12px"><button class="chip" data-a="toast" data-v="Din historie bliver læst af en moderator og vises uden navn, hvis den bliver valgt.">Del din egen anonymt</button></div></div>`}
   <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Modtræning</b><span class="streak">${H('var(--coral)',14)} ${S.mod.streak} dage</span></div><p style="margin-top:8px;font:900 19px/1.25 Nunito,sans-serif">${esc(MODTRAEN[new Date().getDay() % MODTRAEN.length])}</p><p class="note">Dagens lille modige handling i den virkelige verden. Ingen straf, hvis du springer over.</p><div style="margin-top:10px">${S.mod.done ? '<div class="done">Klaret i dag. Godt gået!</div>' : '<button class="btn dark" data-a="moddone">Jeg gjorde det</button>'}</div></div>
-  <div class="panel"><b>Øv den svære samtale</b><p class="muted" style="font-size:14px;margin-top:4px">Øv med Corago AI, før du siger det i virkeligheden.</p><div class="chips" style="margin-top:10px">${PRACTICE.map((x,i) => `<button class="chip" data-a="practice" data-v="${i}">${esc(x.n)}</button>`).join('')}</div></div>
+  <div class="panel"><b>Øv den svære samtale</b><p class="muted" style="font-size:14px;margin-top:4px">Øv med Corago AI, før du siger det i virkeligheden.</p><div class="chips" style="margin-top:10px">${PRACTICE.map((x,i) => TEEN() && i!==1 ? '' : `<button class="chip" data-a="practice" data-v="${i}">${esc(x.n)}</button>`).join('')}</div></div>
   <div class="panel"><b>Tør du?-kort</b><p class="muted" style="font-size:14px;margin-top:4px">Træk et kort med en sød eller fjollet udfordring.</p>${S.dare ? `<div class="dare">${esc(S.dare.t)}</div>` : ''}<div class="chips" style="margin-top:12px"><button class="chip on" data-a="draw">${S.dare ? 'Træk et nyt' : 'Træk et kort'}</button>${S.dare ? '<button class="chip" data-a="dodare">Jeg tør</button>' : ''}</div></div>
-  <div class="panel"><b>Dette eller hint med Mie</b>${game}</div>
+  ${TEEN() ? '' : `<div class="panel"><b>Dette eller hint med Mie</b>${game}</div>`}
   <div class="panel"><b>Usendte breve</b><p class="muted" style="font-size:14px;margin-top:4px">Skriv det, du ikke tør sige. Du bestemmer, om det nogensinde skal sendes.</p><label class="l" for="letter">Dit brev</label><textarea id="letter" placeholder="Kære …">${esc(S.letter)}</textarea><div class="chips" style="margin-top:10px"><button class="chip on" data-a="lsave" data-v="Gemt privat">Gem privat</button><button class="chip" data-a="lsave" data-v="Sendes senere">Send senere</button><button class="chip" data-a="lsave" data-v="Sendes aldrig">Send aldrig</button></div>${S.letters.map(l => `<div class="done" style="margin-top:10px;font-weight:700">${esc(l.t)}<small style="display:block;color:var(--muted)">${esc(l.s)}</small></div>`).join('')}</div>
   <div class="panel"><b>Tidskapsel</b><p class="muted" style="font-size:14px;margin-top:4px">Skriv nu, og lad beskeden lande senere.</p>
   <label class="l" for="cap">Din besked</label><textarea id="cap" placeholder="Kære dig om et år …">${esc(S.cap.text)}</textarea>
-  <label class="l" for="capto">Til</label><select id="capto">${PEOPLE.filter(p => p.rel!=='ny').map(p => `<option value="${p.id}" ${S.cap.to===p.id ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select>
+  <label class="l" for="capto">Til</label><select id="capto">${vis().filter(p => p.rel!=='ny').map(p => `<option value="${p.id}" ${S.cap.to===p.id ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select>
   <div class="seg"><button class="${S.cap.m===1?'on':''}" data-a="capm" data-v="1">Om 1 måned</button><button class="${S.cap.m===12?'on':''}" data-a="capm" data-v="12">Om 1 år</button></div>
   <div style="margin-top:12px"><button class="btn dark" data-a="capsend">Forsegl tidskapslen</button></div>
   ${S.caps.map(c => `<div class="done" style="margin-top:10px">Til ${esc(P(c.to).n)} · åbnes ${esc(c.d)}</div>`).join('')}</div>
   <p class="sample">Prototype med eksempeldata</p></div>`;
 }
+const FOCUS = {
+  kaereste:{n:'Min kæreste', s:'Os to, Din tur og date-streaks', ic:'hjerte', rels:['kaereste']},
+  venner:{n:'Mine venner', s:'Tak, ros og løfter mellem venner', ic:'tak', rels:['ven','traening','studie']},
+  familie:{n:'Min familie', s:'Hjertebogen og blide påmindelser', ic:'savner', rels:['familie']},
+  arbejde:{n:'Kolleger og holdet', s:'Tak og ros i kredse på arbejdet', ic:'stolt', rels:['arbejde']}
+};
+function fokus(){
+  return `<div class="scr"><h1 style="margin-top:24px">Hvem vil du være tættere på?</h1><p class="muted">Vi tilpasser forsiden efter dit svar. Du kan altid sende til alle og skifte under Tryghed.</p>
+  <div class="feed" style="margin-top:18px;gap:10px">${Object.entries(FOCUS).filter(([k]) => !TEEN() || ['venner','familie'].includes(k)).map(([k,f]) => `<button class="row" data-a="setfocus" data-v="${k}" style="text-align:left;width:100%;min-height:76px"><span class="tile" style="box-shadow:none;padding:0;min-height:0;background:none"><span class="ic">${ico(IC[f.ic])}</span></span><span style="flex:1"><b style="display:block;font-size:18px">${esc(f.n)}</b><span class="muted" style="font-size:14px">${esc(f.s)}</span></span>${ico('<path d="M9 5l7 7-7 7"/>')}</button>`).join('')}</div>
+  <p class="sample">Prototype med eksempeldata</p></div>`;
+}
+function focusCard(){
+  const f = S.focus && FOCUS[S.focus]; if (!f || S.focus==='kaereste') return '';
+  const ppl = vis().filter(p => f.rels.includes(p.rel));
+  const row = ppl.length ? `<div class="people" style="margin-top:10px">${ppl.map(p => `<button class="person" data-a="to" data-v="${p.id}">${av(p)}${esc(p.n)}</button>`).join('')}</div>` : '';
+  if (S.focus==='arbejde') return `<div class="panel"><b>Dine kredse på arbejdet</b><p class="muted" style="font-size:14px;margin-top:4px">Tak og ros til hele holdet, ét sted.</p><div class="people" style="gap:10px;margin-top:10px">${S.kredse.filter(k => k.kind==='arbejde').map(k => `<button class="kc" data-a="kopen" data-v="${k.id}" style="background:${KK[k.kind].c}"><small>${KK[k.kind].n}</small><span><b style="display:block">${esc(k.n)}</b><small>${k.m.length+1} medlemmer</small></span></button>`).join('')}</div>${row}</div>`;
+  return `<div class="panel"><b>${S.focus==='familie' ? 'Tæt på familien' : 'Tæt på vennerne'}</b><p class="muted" style="font-size:14px;margin-top:4px">Hvem vil du sige noget til i dag?</p>${row}</div>`;
+}
 function home(){
+  const par = !TEEN() && (!S.focus || S.focus==='kaereste');
   return `<div class="scr">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p class="muted">${greet()}, Lars</p><span class="streak">${H('var(--coral)',14)} 3 uger med varme</span></div>
   <h1>Hvad vil du sige i dag?</h1>
   <button class="hero" data-a="tab" data-v="jar">${jarSVG(S.jarN)}<div><b>Din hjertebog</b><p class="s">${S.jarN} varme ord i år og ${S.promises.filter(x => x.dir==='in' && !x.done).length} løfter til gode.</p><span class="lnk">Åbn hjertebogen</span></div></button>
+  ${par ? iniCard() : focusCard()}
   ${(() => { const n = NUDGES[new Date().getDay() % 3]; return `<div class="nudge"><p class="t">${n[0]}<small>Dagens lille skub</small></p><button data-a="pick" data-v="${n[1]}">${n[2]}</button></div>`; })()}
   ${S.set.remind ? REMIND.map(r => `<div class="nudge">${av(P(r.p))}<p class="t">${esc(r.t)}<small>Påmindelse · kan slås fra under Tryghed</small></p><button data-a="remind" data-v="${r.p}" data-x="${r.type}">${esc(r.b)}</button></div>`).join('') : ''}
   <button class="playhero" data-a="tab" data-v="leg"><span class="ic">${ico(IC.spil)}</span><span><b>Keder du dig?</b><span style="display:block;font-size:14px;color:#5A3348">Dagens spørgsmål, Tør du?-kort, Dette eller hint og tidskapsler</span></span></button>
-  <div class="goal"><div style="display:flex;justify-content:space-between;gap:10px"><b>Fælles mål med Mie</b><span class="muted" style="font-weight:900">${S.goal.n}/30</span></div><p class="muted" style="font-size:14px">30 dage med et kompliment</p><div class="bar"><i style="width:${Math.round(S.goal.n / 30 * 100)}%"></i></div></div>
-  ${(() => { const p = PEOPLE.find(x => x.rel==='kaereste'); return `<h2>Til ${esc(p.n)} med ét tryk</h2><div class="chips">${PARTNER_ASK.filter(a => allowsType(p.rel, a.id)).map(a => `<button class="chip" data-a="quick" data-v="${a.id}">${esc(a.label)}</button>`).join('')}</div><p class="note">Sætningen er skrevet for dig. Du kan fortryde i 4 sekunder.</p>`; })()}
+  ${par ? `<div class="goal"><div style="display:flex;justify-content:space-between;gap:10px"><b>Fælles mål med Mie</b><span class="muted" style="font-weight:900">${S.goal.n}/30</span></div><p class="muted" style="font-size:14px">30 dage med et kompliment</p><div class="bar"><i style="width:${Math.round(S.goal.n / 30 * 100)}%"></i></div></div>` : ''}
+  ${!par ? '' : (() => { const p = PEOPLE.find(x => x.rel==='kaereste'); return `<h2>Til ${esc(p.n)} med ét tryk</h2><div class="chips">${PARTNER_ASK.filter(a => allowsType(p.rel, a.id)).map(a => `<button class="chip" data-a="quick" data-v="${a.id}">${esc(a.label)}</button>`).join('')}</div><p class="note">Sætningen er skrevet for dig. Du kan fortryde i 4 sekunder.</p>`; })()}
   <h2>Send noget</h2>
-  <div class="grid">${TYPES.map(t => `<button class="tile ${t.calm?'calm':''}" data-a="pick" data-v="${t.id}"><span class="ic">${ico(IC[t.id])}</span>${t.n}</button>`).join('')}</div>
+  <div class="grid">${TYPES.filter(t => !(TEEN() && TEEN_BLOCK.includes(t.id))).map(t => `<button class="tile ${t.calm?'calm':''}" data-a="pick" data-v="${t.id}"><span class="ic">${ico(IC[t.id])}</span>${t.n}</button>`).join('')}</div>
   <h2>Dine mennesker</h2>
-  <div class="people">${PEOPLE.map(p => `<button class="person" data-a="to" data-v="${p.id}">${av(p)}${esc(p.n)}</button>`).join('')}
-  <button class="person" data-a="toast" data-v="Inviter med et link. De kan åbne din besked uden at have appen og hente Corago bagefter."><span class="av" style="background:var(--pill);color:var(--plum)">+</span>Ny</button></div>
-  <h2>Dine kredse</h2>
-  <div class="people" style="gap:10px">${S.kredse.map(k => `<button class="kc" data-a="kopen" data-v="${k.id}" style="background:${KK[k.kind].c}"><small>${KK[k.kind].n}</small><span><b style="display:block">${esc(k.n)}</b><small>${k.m.length+1} ${k.m.length ? 'medlemmer' : 'medlem'}</small></span></button>`).join('')}<button class="kc" data-a="knew" style="background:var(--card);color:var(--plum)"><b>+ Ny kreds</b><small>Naboer, kollegaer eller holdet</small></button></div>
+  <div class="people">${vis().map(p => `<button class="person" data-a="to" data-v="${p.id}">${av(p)}${esc(p.n)}</button>`).join('')}
+  <button class="person" data-a="toast" data-v="${TEEN() ? 'I Corago Ung tilføjer I hinanden ved at scanne en QR-kode, når I ses. Kun andre unge med bekræftet alder kan tilføjes, og din familie forbindes af en forælder.' : 'Inviter med et link. De kan åbne din besked uden at have appen og hente Corago bagefter.'}"><span class="av" style="background:var(--pill);color:var(--plum)">+</span>Ny</button></div>
+  ${TEEN() ? '' : `<h2>Dine kredse</h2>
+  <div class="people" style="gap:10px">${S.kredse.map(k => `<button class="kc" data-a="kopen" data-v="${k.id}" style="background:${KK[k.kind].c}"><small>${KK[k.kind].n}</small><span><b style="display:block">${esc(k.n)}</b><small>${k.m.length+1} ${k.m.length ? 'medlemmer' : 'medlem'}</small></span></button>`).join('')}<button class="kc" data-a="knew" style="background:var(--card);color:var(--plum)"><b>+ Ny kreds</b><small>Naboer, kollegaer eller holdet</small></button></div>`}
   <h2>Seneste</h2>
-  <div class="feed">${S.sent.slice(0,4).map(s => `<div class="row">${av(P(s.to))}<div><b>${esc(T(s.type).n)} til ${esc(P(s.to).n)}</b><p class="muted" style="font-size:14px">${s.reply?`${esc(P(s.to).n)}: ${esc(s.reply)}`:'Venter på svar · '+esc(s.when)}</p></div></div>`).join('')}</div>
+  <div class="feed">${S.sent.filter(s => okFrom(s.to)).slice(0,4).map(s => `<div class="row">${av(P(s.to))}<div><b>${esc(T(s.type).n)} til ${esc(P(s.to).n)}</b><p class="muted" style="font-size:14px">${s.reply?`${esc(P(s.to).n)}: ${esc(s.reply)}`:'Venter på svar · '+esc(s.when)}</p></div></div>`).join('')}</div>
   <p class="sample">Prototype med eksempeldata</p>
   </div>`;
 }
@@ -511,9 +591,9 @@ function compose(){
   return `<div class="scr ${calm?'calmscr':''}">
   <div class="top"><button class="back" data-a="home" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button><b>Ny anmodning</b></div>
   <h1>${t ? esc(t.n) : 'Vælg hvad du vil sige'}</h1>
-  ${t ? '' : `<div class="grid" style="margin-top:12px">${TYPES.filter(x => !rel || allowsType(rel, x.id)).map(x => `<button class="tile ${x.calm?'calm':''}" data-a="pick" data-v="${x.id}"><span class="ic">${ico(IC[x.id])}</span>${x.n}</button>`).join('')}</div>`}
+  ${t ? '' : `<p class="muted">Tryk på et ønske i hjertet</p>${heartPick(rel)}${rel ? `<p class="note" style="text-align:center">Nedtonede ønsker kan ikke sendes til ${esc(P(c.to).n)}.</p>` : ''}`}
   ${t ? `<label class="l">Til</label>
-  <div class="people">${PEOPLE.map(p => `<button class="person ${c.to===p.id?'sel':''}" data-a="to" data-v="${p.id}" aria-pressed="${c.to===p.id}">${av(p)}${esc(p.n)}</button>`).join('')}</div>
+  <div class="people">${vis().map(p => `<button class="person ${c.to===p.id?'sel':''}" data-a="to" data-v="${p.id}" aria-pressed="${c.to===p.id}">${av(p)}${esc(p.n)}</button>`).join('')}</div>
   ${B ? `<p class="note"${work ? ' style="color:#b3303a;font-weight:800"' : ''}>${work ? `${esc(t.n)} kan ikke sendes til ${esc(P(c.to).n)} (${esc(B.n)}). ` : `${esc(P(c.to).n)} · ${esc(B.n)}: `}${esc(B.line)}</p>` : ''}
   <label class="l">Forslag, hvis ordene driller</label>
   <div class="chips">${t.s.map((x,i) => `<button class="chip ${c.text===x?'on':''}" data-a="sug" data-v="${i}">${esc(x)}</button>`).join('')}</div>
@@ -534,14 +614,14 @@ function compose(){
     <p class="note">${c.what==='lofte' ? 'Løftet bliver til et løftekort i deres hjertebog, når du bekræfter, at udfordringen er klaret.' : 'Pengene udbetales først, når du bekræfter, at udfordringen er klaret.'}</p>` : `<p class="note">${c.what==='lofte' ? 'Løftet lander som et løftekort i deres hjertebog.' : 'Pengene sendes sammen med beskeden.'}</p>`}
     <p class="note">${c.what==='lofte' ? 'Løfter er gratis og flytter ingen penge.' : 'Demo: ingen rigtige penge. I den rigtige app går beløbet via MobilePay eller en betalingspartner med tilladelse.'}</p>` : ''}
   </div>`}
-  ${calm ? '' : `<div class="panel"><div class="sw"><div><b>Send som mystery</b><p class="muted" style="font-size:14px">Skjul, at det er fra dig, indtil ${c.to ? esc(P(c.to).n) : 'modtageren'} gætter det</p></div><button class="tog" role="switch" aria-checked="${c.anon}" aria-label="Send som mystery" data-a="anon"></button></div></div>`}
+  ${calm || TEEN() ? '' : `<div class="panel"><div class="sw"><div><b>Send som mystery</b><p class="muted" style="font-size:14px">Skjul, at det er fra dig, indtil ${c.to ? esc(P(c.to).n) : 'modtageren'} gætter det</p></div><button class="tog" role="switch" aria-checked="${c.anon}" aria-label="Send som mystery" data-a="anon"></button></div></div>`}
   <div style="margin-top:18px"><button class="btn" data-a="send" ${c.to && !work && (c.text.trim()||'') ? '' : 'disabled'}>${H('#fff',22)} Send til ${c.to ? esc(P(c.to).n) : '…'}</button></div>` : ''}
   </div>`;
 }
 
 function inbox(){
   return `<div class="scr"><h1>Indbakke</h1><p class="muted">Det, andre har turdet sige til dig</p>
-  <div class="feed" style="margin-top:16px;gap:12px">${S.inbox.map(r => {
+  <div class="feed" style="margin-top:16px;gap:12px">${S.inbox.filter(r => okFrom(r.from) && !(TEEN() && r.anon)).map(r => {
     const p = P(r.from), t = T(r.type);
     const pz = r.rw && (r.rw.what==='lofte' ? esc(r.rw.lofte) : r.rw.amt + ' kr'), kd = r.rw && (r.rw.what==='lofte' ? 'Løfte' : 'Penge');
     const rw = r.rw ? `<div class="reward">${r.rw.kind==='udfordring' ? `Corago Boost · ${kd} · Udfordring: <b>${pz}</b> venter, når du har klaret: ${esc(r.rw.cond)}. Frist om ${r.rw.days} dage.` : `Corago Boost · ${kd}: <b>${pz}</b>`}</div>` : '';
@@ -551,7 +631,7 @@ function inbox(){
     else if (r.rw && r.st==='i gang') act = `<button class="btn dark" data-a="klar" data-v="${r.id}">Jeg har klaret det</button>`;
     else if (r.rw && r.st==='afventer') act = `<div class="done">Afventer, at ${esc(p.n)} bekræfter</div>`;
     else if (r.rw && r.st==='klaret') act = `<div class="done">Klaret! ${r.rw.what==='lofte' ? 'Løftekortet ligger i din hjertebog.' : 'Pengene er udbetalt (demo).'}</div>`;
-    else if (r.ans) act = `<div class="done">Du svarede: ${esc(r.ans)}</div><div class="chips"><button class="chip" data-a="share">Del øjeblikket</button><button class="chip" data-a="toast" data-v="I den rigtige app kan du filme din reaktion, når du åbner et kort, og dele den på TikTok, hvis I begge siger ja.">Film min reaktion</button></div>`;
+    else if (r.ans) act = `<div class="done">Du svarede: ${esc(r.ans)}</div><div class="chips">${TEEN() ? '' : `<button class="chip" data-a="share">Del øjeblikket</button><button class="chip" data-a="toast" data-v="I den rigtige app kan du filme din reaktion, når du åbner et kort, og dele den på TikTok, hvis I begge siger ja.">Film min reaktion</button>`}</div>`;
     else act = `<div class="chips">${REPLIES[r.type].map(x => `<button class="chip" data-a="ans" data-v="${r.id}" data-x="${esc(x.x)}">${esc(x.x)}</button>`).join('')}</div>`;
     if (!r.open) return `<button class="env" data-a="open" data-v="${r.id}" aria-label="Åbn besked fra ${hid ? 'en hemmelig afsender' : esc(p.n)}"><span class="flap"></span><span class="seal">${H('#fff',24)}</span><span class="et">${hid ? 'Nogen' : esc(p.n)} har sendt dig noget<small>${esc(r.when)} · tryk for at åbne</small></span></button>`;
     return `<article class="req" style="background:transparent;padding:0;gap:10px">${card(r.th, r.type, r.text, hid ? 'en hemmelig afsender' : p.n, '', S.opened===r.id ? 'unfold' : '')}${rw}${act}</article>`;
@@ -563,23 +643,24 @@ function spar(){
     if (m.role==='user') return `<div class="b u">${esc(m.content)}</div>`;
     const lines = m.content.split('\n'), sug = [], rest = [];
     lines.forEach(l => { const k = l.match(/^\s*\**\s*Forslag:\s*\**\s*(.+)$/i); if (k) sug.push(k[1].replace(/^["“]|["”]$/g,'').trim()); else rest.push(l); });
-    return `<div class="b a" ${i===S.chat.length-1&&S.busy?'id="live"':''}>${esc(rest.join('\n').trim())}${sug.length?`<div class="use">${sug.map(x => `<button data-a="useit" data-x="${esc(x)}">“${esc(x)}” · Brug som besked</button>`).join('')}</div>`:''}</div>`;
+    return `<div class="b a" ${i===S.chat.length-1&&S.busy?'id="live"':''}>${esc(rest.join('\n').trim())}</div>`;
   }).join('');
-  const starters = ['Hvem skylder jeg noget?','Lad os øve en lønsamtale. Spil min chef.','Hjælp mig med at sige undskyld til min kæreste','Hvordan siger jeg tak til min chef uden at det bliver mærkeligt?','Min ven har mistet sin far. Hvad skriver jeg?'];
-  return `<div class="aihead"><h1>Corago AI</h1><span class="aibadge">${H('var(--coral)',14)} Altid klar til at lytte${S.ai===null?' · demo':''}</span></div>
+  const starters = ['Hvem skylder jeg noget?','Lad os øve en lønsamtale. Spil min chef.','Jeg vil sige undskyld til min kæreste, men ved ikke hvordan','Hvordan siger jeg tak til min chef uden at det bliver mærkeligt?','Min ven har mistet sin far. Hvordan finder jeg ordene?'];
+  const st = TEEN() ? ['Hvem skylder jeg et tak?','Jeg vil sige undskyld til en ven, men ved ikke hvordan','Hvordan siger jeg fra over for en i klassen?'] : starters;
+  return `<div class="aihead"><h1>Corago AI</h1><span class="aibadge">${H('var(--coral)',14)} Din coach · skriver aldrig for dig${S.ai===null?' · demo':''}</span></div>
   <div class="chat" id="chat">${msgs}
-  ${S.chat.length===1?`<div class="chips" style="margin-top:6px">${starters.map(x => `<button class="chip" data-a="starter" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+  ${S.chat.length===1?`<div class="chips" style="margin-top:6px">${st.map(x => `<button class="chip" data-a="starter" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
   ${S.busy && S.chat[S.chat.length-1].role==='user'?'<div class="b a muted" id="live">Tænker …</div>':''}</div>
   <form class="ask" id="askf"><label for="q" style="position:absolute;left:-9999px">Skriv til Corago AI</label><textarea id="q" placeholder="Skriv til Corago AI …"></textarea><button class="go" aria-label="Send til AI" ${S.busy?'disabled':''}>${ico('<path d="M5 12h14M13 6l6 6-6 6"/>')}</button></form>`;
 }
-const DEMO = 'Det lyder som noget, der betyder meget for dig. Start enkelt og ærligt, uden at forklare for meget.\nForslag: Jeg har tænkt på dig og ville bare sige, at du betyder meget for mig.\nForslag: Undskyld for det, jeg sagde. Jeg er ked af det.\n(Demo-svar: AI er ikke slået til i denne visning.)';
+const DEMO = 'Det lyder som noget, der betyder meget for dig. Lad os finde dine ord sammen.\nHvad er det vigtigste, du vil have, at den anden forstår?\nNår du har skrevet et udkast, kan jeg sige, hvordan det kan lyde.\n(Demo-svar: AI er ikke slået til i denne visning.)';
 async function askAI(q){
   if (!q.trim() || S.busy) return;
   S.chat.push({role:'user', content:q.trim()}); S.busy=true; render(); scrollChat();
   let sample = null;
   try { sample = window.claude && await window.claude.use('sample'); } catch(e) { sample = null; }
   if (!sample) { S.ai=null; S.chat.push({role:'assistant', content:DEMO}); S.busy=false; render(); scrollChat(); return; }
-  const msgs = S.chat.slice(1).map((m,i) => ({role:m.role, content: i===0 ? SYS+'\n\nBrugeren skriver:\n'+m.content : m.content}));
+  const msgs = S.chat.slice(1).map((m,i) => ({role:m.role, content: i===0 ? (TEEN() ? SYS + TEENSYS : SYS)+'\n\nBrugeren skriver:\n'+m.content : m.content}));
   const out = {role:'assistant', content:''};
   try {
     await sample(msgs, {cache:false, modelTier:'default', onText: ({text}) => {
@@ -601,12 +682,14 @@ function me(){
   <div class="panel">${sw('contacts','Kun mine kontakter','Fremmede kan ikke sende dig anmodninger')}
   ${sw('quiet','Stille timer 22–07','Anmodninger venter til morgen')}
   ${sw('sound','Lyd og vibration','En blød klokke, når noget sendes eller åbnes')}
-  ${sw('remind','Påmindelser om mennesker','Fx "Du har ikke sendt noget til Mor i 3 uger"')}</div>
-  <div class="panel"><b>Kun for voksne 18+</b><p class="muted" style="font-size:14px;margin-top:4px">Corago er kun for voksne. I den rigtige app bekræftes alderen med MitID, før man kan oprette en profil.</p></div>
+  ${sw('remind','Påmindelser om mennesker','Fx "Du har ikke sendt noget til Mor i 3 uger"')}
+  ${TEEN() ? '' : sw('ini','Hvis tur? med Mie','Viser, hvem af jer der tog initiativ sidst')}</div>
+  <div class="panel"><b>Mit fokus</b><p class="muted" style="font-size:14px;margin-top:4px">Bestemmer, hvad forsiden viser først. Du kan altid sende til alle.</p><div class="chips" style="margin-top:10px">${Object.entries(FOCUS).filter(([k]) => !TEEN() || ['venner','familie'].includes(k)).map(([k,f]) => `<button class="chip ${S.focus===k || (!S.focus && k==='kaereste') ? 'on' : ''}" data-a="setfocus2" data-v="${k}">${esc(f.n)}</button>`).join('')}</div></div>
+  ${TEEN() ? `<div class="panel"><b>Corago Ung (14–17 år)</b><p class="muted" style="font-size:14px;margin-top:4px">Du kan sende tak, kram, undskyld, ros og opkald til venner og familie. Ingen kys, dates, penge, anonyme beskeder eller offentlige historier. Din alder er bekræftet med MitID, og alle andre i Corago Ung er også bekræftet 14–17 år. Venner tilføjes med QR-kode, når I ses, og voksne kan kun være dine kontakter, hvis en forælder har bekræftet, at de er din familie. Når du fylder 18, kan du bekræfte med MitID og få hele Corago.</p></div><div class="panel"><b>Brug for at tale med nogen?</b><p class="muted" style="font-size:14px;margin-top:4px">Ring til BørneTelefonen på 116 111. Fortæl altid en voksen, du stoler på, hvis noget føles forkert. Tryk længe på en besked for at blokere eller anmelde.</p></div>` : `<div class="panel"><b>Corago for voksne</b><p class="muted" style="font-size:14px;margin-top:4px">Din alder er bekræftet med MitID (demo). Du har den fulde version af Corago.</p></div>`}
   <div class="panel"><b>Privat, ikke et feed</b><p class="muted" style="font-size:14px;margin-top:4px">Ingen offentlige opslag, likes eller følgere. Et øjeblik deles kun uden for appen, hvis I begge siger ja.</p></div>
-  <div class="panel"><b>Regler pr. relation</b>${Object.values(BOUNDS).map(b => `<p style="font-size:14px;margin-top:8px"><b>${esc(b.n)}:</b> <span class="muted">${esc(b.line)}</span></p>`).join('')}<p class="note">Kæreste kræver, at I begge bekræfter relationen.</p></div>
+  <div class="panel"><b>Regler pr. relation</b>${Object.entries(BOUNDS).filter(([k]) => !TEEN() || ['familie','ven','studie','traening'].includes(k)).map(([k,b]) => `<p style="font-size:14px;margin-top:8px"><b>${esc(b.n)}:</b> <span class="muted">${esc(b.line)}</span></p>`).join('')}${TEEN() ? '' : '<p class="note">Kæreste kræver, at I begge bekræfter relationen.</p>'}</div>
   <div class="panel"><b>Blokér eller anmeld</b><p class="muted" style="font-size:14px;margin-top:4px">Tryk længe på en anmodning for at blokere afsenderen eller anmelde beskeden.</p></div>
-  <div class="panel"><b>Om prototypen</b><p class="muted" style="font-size:14px;margin-top:4px">Denne version viser flowet med eksempeldata. Intet sendes til andre, og ingen penge flyttes.</p></div>
+  <div class="panel"><b>Om prototypen</b><p class="muted" style="font-size:14px;margin-top:4px">Denne version viser flowet med eksempeldata. Intet sendes til andre, og ingen penge flyttes.</p><p style="margin-top:10px"><a href="https://claude.ai/artifact/UJAedXpyKZ7FgKvitTdH9d" target="_blank" rel="noopener" style="color:var(--coral);font-weight:800">Se Coragos præsentationsvideoer</a></p></div>
   <div style="margin-top:16px"><button class="btn ghost" data-a="restart">Se velkomstskærmen igen</button></div></div>`;
 }
 
@@ -615,8 +698,21 @@ function start(){
   <div class="dots" style="display:inline-flex"><i></i><i></i>${H('var(--coral)',34)}</div>
   <h1>corago</h1><p style="font-size:20px;opacity:.9">Courage comes from the heart.</p>
   <p style="margin-top:18px;opacity:.8;max-width:30ch">Send et kram, et undskyld eller et tak med ét tryk, når ordene er svære at sige.</p></div>
-  <div><button class="sw" data-a="adult" role="checkbox" aria-checked="${S.adult}" style="width:100%;text-align:left;margin-bottom:14px;gap:14px;justify-content:flex-start"><span style="width:28px;height:28px;border-radius:8px;flex:none;display:grid;place-items:center;background:${S.adult ? 'var(--coral)' : '#ffffff22'};border:2px solid ${S.adult ? 'var(--coral)' : '#ffffff88'}">${S.adult ? ico('<path d="M5 12l5 5 9-10"/>') : ''}</span><span><b>Jeg er fyldt 18 år</b><small style="display:block;opacity:.75;font-size:13px">Corago er kun for voksne. Den rigtige app bekræfter alderen med MitID.</small></span></button>
-  <button class="btn" data-a="begin" ${S.adult ? '' : 'disabled'}>Kom i gang</button></div></div>`;
+  <div><p style="font-weight:800;margin-bottom:10px">Hvor gammel er du?</p>
+  <button class="btn" style="margin-bottom:10px" data-a="age" data-v="voksen">Jeg er 18 år eller ældre</button>
+  <button class="btn ghost" data-a="age" data-v="ung">Jeg er 14–17 år</button>
+  <p style="opacity:.7;font-size:13px;margin-top:12px">Corago er for alle fra 14 år. Under 18 får du Corago Ung, en tryg version for unge.</p></div></div>`;
+}
+function mitidScr(){
+  return `<div class="scr start"><div><h1 style="font-size:40px">Bekræft din alder</h1><p style="opacity:.85;margin-top:10px">Den fulde Corago er for voksne. Bekræft med MitID, at du er fyldt 18 år.</p><p style="opacity:.7;margin-top:14px;font-size:14px">MitID bruges kun til at tjekke din alder. Corago gemmer ikke dit CPR-nummer.</p></div>
+  <div><button class="btn" style="margin-bottom:10px" data-a="mitid">Bekræft med MitID (demo)</button><button class="btn ghost" data-a="restart">Tilbage</button></div></div>`;
+}
+function ungScr(){
+  const li = t => `<p style="display:flex;gap:10px;align-items:center;margin-top:8px">${H('#F2737C',16)}<span>${t}</span></p>`;
+  return `<div class="scr start"><div><h1 style="font-size:44px">Corago Ung</h1><p style="opacity:.9;margin-top:10px">Velkommen! Her kan du sende tak, kram, undskyld og ros til dine venner og din familie.</p>
+  <div style="background:#ffffff18;border-radius:20px;padding:10px 16px 14px;margin-top:18px;font-size:15px">${li('Din alder bekræftes med MitID')}${li('Kun venner, du kender, og din familie')}${li('Fremmede voksne kan ikke skrive til dig')}${li('Ingen kys, dates eller penge')}${li('Ingen anonyme beskeder')}${li('Hjælp hos BørneTelefonen på 116 111')}</div>
+  <p style="opacity:.7;margin-top:14px;font-size:13px">Unge kan få MitID fra 13 år. Fordi alderen bekræftes, kan voksne ikke lade som om, de er unge. Corago gemmer kun din alder, ikke dit CPR-nummer.</p></div>
+  <div>${S.ungv ? `<div style="display:flex;gap:12px;align-items:center;background:#ffffff18;border-radius:18px;padding:14px 16px;margin-bottom:12px;font-weight:800">${H('#F2737C',22)}<span>MitID bekræfter: du er 15 år. Velkommen til Corago Ung.</span></div><button class="btn" data-a="ungok">Kom i gang</button>` : `<button class="btn" data-a="ungmit" data-v="ok">Bekræft din alder med MitID (demo)</button><button class="btn ghost" style="margin-top:10px" data-a="ungmit" data-v="adult">Demo: en voksen, der siger, de er 15</button>`}<button class="btn ghost" style="margin-top:10px" data-a="restart">Tilbage</button></div></div>`;
 }
 
 function sentOver(){
@@ -633,6 +729,9 @@ function render(){
   const keep = document.activeElement && document.activeElement.id;
   let body;
   if (S.scr==='start') body = start();
+  else if (S.scr==='focus') body = fokus();
+  else if (S.scr==='mitid') body = mitidScr();
+  else if (S.scr==='ung') body = ungScr();
   else if (S.scr==='compose') body = compose() + tabs();
   else if (S.scr==='sent') body = compose() + tabs() + sentOver();
   else body = ({home, inbox, me, spar, jar, leg, kredse})[S.tab]() + tabs();
@@ -641,7 +740,9 @@ function render(){
 }
 
 const A = {
-  begin(){ if (!S.adult) return; S.scr='main'; S.tab='home'; render(); },
+  begin(){ if (!S.adult) return; S.scr='focus'; render(); },
+  setfocus(v){ S.focus=v; S.scr='main'; S.tab='home'; toast(v==='kaereste' ? 'Forsiden viser nu jer to først.' : 'Forsiden er tilpasset. Du kan stadig sende til alle.'); },
+  setfocus2(v){ S.focus=v; render(); },
   adult(){ S.adult=!S.adult; render(); },
   quick(v){
     const p = PEOPLE.find(x => x.rel==='kaereste'), a = PARTNER_ASK.find(x => x.id===v);
@@ -657,7 +758,12 @@ const A = {
     setTimeout(() => { if (!s.reply) { s.reply = shownReply(REPLIES[s.type][0]); if (S.scr==='main' && S.tab==='home') render(); } }, 6000);
   },
   undo(){ clearTimeout(A.qt); S.undo = null; toast('Fortrudt. Intet blev sendt.'); },
-  restart(){ go('start'); },
+  restart(){ S.age=null; S.mitid=false; S.focus=null; S.ungv=false; go('start'); },
+  ungmit(v){ if (v==='ok') { S.ungv=true; chime(); render(); return; }
+    S.age='voksen'; S.mitid=true; S.ungv=false; S.scr='focus'; toast('MitID viser, at du er 34 år. Corago Ung er kun for 14–17-årige, så du får den voksne version og kan ikke se eller skrive til unge.'); },
+  age(v){ S.age=v; go(v==='ung' ? 'ung' : 'mitid'); },
+  mitid(){ S.mitid=true; S.scr='focus'; render(); },
+  ungok(){ S.scr='focus'; render(); },
   tab(v){ S.tab=v; go('main'); if (v==='spar') scrollChat(); },
   home(){ S.c=NEWC(); S.tab='home'; go('main'); },
   new(){ A.home(); go('compose'); },
@@ -673,6 +779,7 @@ const A = {
   send(){
     const c=S.c; chime(); setTimeout(() => { const d=document.querySelector('.over .dots'); if (d) { const b=d.getBoundingClientRect(); burst(b.right-40, b.top+b.height/2, 20); } }, 900);
     S.sent.unshift({to:c.to, type:c.type, text:c.text, th:c.th, anon:c.anon, when:'Lige nu', reply:null});
+    if (c.type==='date' && c.to===PARTNER) S.ini.log.unshift({who:'lars', what:'Date: ' + (c.text.length > 40 ? c.text.slice(0, 40) + ' …' : c.text), when:'Lige nu', sur:c.anon});
     if (c.rw && c.what==='lofte' && !T(c.type).calm) S.promises.unshift({id:S.pid++, dir:'out', p:c.to, what:c.lofte, why: c.kind==='udfordring' ? 'Når ' + P(c.to).n + ' har klaret: ' + (c.cond || 'udfordringen') : c.text});
     go('sent');
     setTimeout(() => { const s=S.sent[0]; if (!s.reply) { s.reply = shownReply(REPLIES[s.type][0]); if (S.scr==='main' && S.tab==='home') render(); } }, 6000);
@@ -694,7 +801,11 @@ const A = {
   book(v){ S.bookTab=v; render(); },
   indfri(v){ const x=S.promises.find(p => p.id==v); x.done=true; toast(x.dir==='in' ? 'Løftet er indfriet. Husk at sige tak.' : 'Godt holdt. Løftet er indfriet.'); },
   qsend(v, el){ if (!S.q.ans.trim()) return; const b=el.getBoundingClientRect(); S.q.done=true; chime(); render(); burst(b.left+b.width/2, b.top, 18); },
-  draw(){ const i=DARES.indexOf(S.dare); S.dare=DARES[(i + 1 + Math.floor(Math.random() * (DARES.length - 1))) % DARES.length]; render(); },
+  osopen(){ S.bookTab='os'; A.tab('jar'); },
+  invite(){ S.c=NEWC(); S.c.to=PARTNER; S.c.type='date'; go('compose'); },
+  inilog(v, el){ const b=el.getBoundingClientRect(); S.ini.log.unshift({who:v, what:'Date', when:'I dag'}); chime(); toast(v==='lars' ? 'Logget. Nu er det ' + P(PARTNER).n + 's tur.' : 'Logget. Nu er det din tur.'); burst(b.left+b.width/2, b.top, 14); },
+  dareq(){ A.draw(); S.tab='leg'; go('main'); },
+  draw(){ const L=DARES.filter(d => !TEEN() || !d.to || TEEN_OK.includes(d.to)); const i=L.indexOf(S.dare); S.dare=L[(i + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; render(); },
   dodare(){ const d=S.dare; if (!d) return; S.c=NEWC(); S.c.type=d.type; S.c.to=d.to; S.c.text=d.s; go('compose'); },
   gp(v){ const g=S.game; if (+v===MIEGAME[g.i]) g.m++; g.i++; render(); },
   greset(){ S.game={i:0, m:0}; render(); },
