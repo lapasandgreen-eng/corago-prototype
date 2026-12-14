@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Corago prototype</title>
-<meta name="claude:search" content="A clickable mobile app prototype for Corago, an app for sending the things people find hard to say, such as a hug, a thank-you, an apology or a call request. Rewards can be money or promises. New users pick their age: adults confirm with MitID and get the full app, 14 to 17 year olds get the safer Corago Ung, and a first question tailors the home screen to a partner, friends, family or colleagues. Messages arrive as sealed envelopes, and a heart book keeps received words, sent messages and promises. An AI coach helps people find their own words but never writes the message. A play screen for bored moments has a locked daily question, dare cards, games and time capsules, private circles for neighbours and colleagues, plus daily stories, courage practice, AI role-play and unsent letters, in plum, coral and rosé.">
+<meta name="claude:search" content="A clickable mobile app prototype for Corago, an app for sending the things people find hard to say, such as a hug, a thank-you, an apology or a call request. Rewards can be money or promises. New users pick their age: adults confirm with MitID and get the full app, 14 to 17 year olds get the safer Corago Ung, and a first question tailors the home screen to a partner, friends, family or colleagues. Messages arrive as sealed envelopes, and a heart book keeps received words, sent messages and promises. An AI coach helps people find their own words but never writes the message. A play screen for bored moments has a locked daily question, dare cards, games and time capsules, private circles for neighbours and colleagues, plus daily stories, courage practice, AI role-play and unsent letters, plus Three words: a game where partners or new dates each write three words they think the other is thinking, revealed at the same time as a conversation starter, in plum, coral and rosé.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -176,6 +176,15 @@ label.l{display:block;font-weight:800;margin:14px 0 6px}
 .acts button svg{color:var(--coral);flex:none}
 .klink{display:flex;gap:8px;align-items:center;background:var(--pill);border-radius:16px;padding:8px 8px 8px 14px;font-weight:800;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
 .dare{background:linear-gradient(160deg,#3A2452,#2B1B3D);color:#fff;border-radius:22px;padding:18px;margin-top:12px;font:900 20px/1.25 Nunito,sans-serif;animation:unfold .6s cubic-bezier(.2,1.3,.4,1)}
+.tre3{width:44px;height:44px;border-radius:16px;background:var(--plum);color:#fff;display:grid;place-items:center;font:900 22px Nunito,sans-serif;flex:none}
+.w3row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.w3w{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:22px;background:#fff;color:var(--plum);font:900 18px Nunito,sans-serif;overflow-wrap:anywhere}
+.w3w.hit{background:var(--coral);color:#fff}
+.w3w.pop{animation:unfold .6s cubic-bezier(.2,1.3,.4,1) both}
+.w3in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.w3in input{text-align:center;font-weight:800;padding:14px 6px}
+.steps p{display:flex;gap:10px;margin-top:8px;font-size:15px}
+.steps p b{flex:none;width:24px;height:24px;border-radius:12px;background:var(--pill);display:grid;place-items:center;font-size:13px}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -271,6 +280,10 @@ const DARES = [
 ];
 const GAME = [['Kaffe','Te'],['Bjerge','Strand'],['Film','Bog'],['Morgenfrisk','Natteravn'],['Pizza','Sushi']];
 const MIEGAME = [0,1,0,1,1];
+const TRE_Q = ['Hvilke 3 ord tror du, {n} bruger om dig lige nu?','Hvilke 3 ord tror du, {n} bruger om jer to?','Hvilke 3 ord tror du, {n} tænker om jeres uge?'];
+const TRE_THEIRS = [['Varm','Sjov','Stædig'],['Trygge','Travle','Fjollede'],['Hyggelig','Hektisk','Lang']];
+const TRE_TALK = ['Hvilket ord overraskede dig mest?','Hvilket ord ville du ønske, den anden havde valgt?','Hvad skal der til, for at jeres ord ligner hinanden næste gang?'];
+const treQ = () => TRE_Q[S.tre.round % TRE_Q.length].replace('{n}', P(S.tre.to).n);
 const KK = {
   arbejde:{n:'Arbejde', c:'linear-gradient(160deg,#3D6FA8,#2B3F6E)', line:'Tak, ros, udfordringer og spørgsmål. Ingen kram, kys eller penge mellem kollegaer, kun løfter.'},
   nabo:{n:'Naboer', c:'linear-gradient(160deg,#2F7A72,#1F4F4A)', line:'Tak, spørgsmål og fælles løfter. Ingen penge mellem naboer.'},
@@ -338,7 +351,9 @@ let S = {
     {who:'lars', what:'Date: brunch i byen', when:'I oktober'}
   ]},
   goal:{n:12}, q:{to:'mie', ans:'', done:false, their:'At du lavede kaffe til mig i morges, uden at jeg bad om det.'},
-  dare:null, game:{i:0, m:0}, cap:{text:'', to:'mie', m:1}, caps:[],
+  dare:null, game:{i:0, m:0},
+  tre:{to:'mie', round:4, w:['','',''], done:false, their:['Trygge','Travle','Fjollede'], hit:{}, miehit:null, freq:'uge',
+    hist:[{when:'Sidste uge', mine:['Glad','Travl','Elsket'], theirs:['Varm','Træt','Min'], hits:3}]}, treBack:'home', treAnim:false, cap:{text:'', to:'mie', m:1}, caps:[],
   kid:null, kinv:false, kc:{mode:null, text:'', to:null, anon:true}, nk:{n:'', kind:'arbejde'},
   kredse:[
     {id:'afd3', n:'Afdeling 3', kind:'arbejde', m:['Chefen','Ali','Birthe','Katrine','Mikkel','Sara','Jens','Hanne','Omar','Lotte','Peter','Nina','Søren'],
@@ -379,6 +394,7 @@ Hvis brugeren vil øve en svær samtale, så spil den anden person kort og reali
 Svar altid på dansk, varmt, kort og konkret (højst 6 korte linjer plus forslag). Stil gerne ét opklarende spørgsmål, hvis det hjælper.
 Du er en coach, ikke en skribent. Hjælp brugeren med selv at sige det, de ikke tør: stil spørgsmål om, hvad de føler, hvad de vil opnå, og hvordan modtageren har det, og giv feedback på tone og timing.
 VIGTIGT: Du skriver ALDRIG den færdige besked, og du foreslår aldrig sætninger eller tekst, brugeren kan kopiere og sende. Hvis brugeren beder dig skrive den, så sig venligt, at ordene skal komme fra dem selv, og stil et spørgsmål, der hjælper dem i gang. Når brugeren selv har skrevet et udkast, må du give feedback på det (fx "det kan lyde lidt hårdt" eller "det er tydeligt og varmt"), men du skriver det ikke om for dem.
+Appen har legen "3 ord", hvor to personer hver skriver 3 ord, de tror, den anden tænker, og ordene afsløres samtidig. Hvis brugeren vil snakke om en runde, så hjælp dem med at forberede en god og nysgerrig samtale med spørgsmål. Foreslå aldrig ord til legen.
 Du må også svare på almindelige spørgsmål.
 Du er ikke psykolog eller læge. Hvis nogen skriver om selvmordstanker eller er i krise, så vis omsorg og henvis til Livslinien på 70 201 201 eller 112 ved akut fare.`;
 const TEENSYS = '\nBRUGEREN ER 14-17 ÅR (Corago Ung). Tal børnevenligt, trygt og enkelt. Ingen romantik, dates, kys eller penge. Opfordr til at tale med en voksen, de stoler på, hvis noget er alvorligt. Ved mobning, overgreb, selvskade eller krise: vis omsorg og henvis til BørneTelefonen på 116 111 eller 112 ved akut fare.';
@@ -523,6 +539,7 @@ function leg(){
   return `<div class="scr"><div class="top">${back}<b>Leg</b></div>
   <h1>Keder du dig?</h1><p class="muted">Leg, øv og vær modig, også når du er alene.</p>
   <div class="panel">${qbox}</div>
+  ${TEEN() ? '' : treLeg()}
   ${TEEN() ? '' : `<div class="panel"><b>Dagens modige</b><p class="muted" style="font-size:14px;margin-top:4px">Anonyme, udvalgte beskeder fra andre voksne. Ingen navne og ingen følgere.</p>${MODIGE.map(m => `<div class="row" style="margin-top:10px;box-shadow:none;background:var(--bg)"><p style="flex:1;font-weight:700">“${esc(m.t)}”</p><button class="chip ${S.modige[m.id]?'on':''}" data-a="mheart" data-v="${m.id}" aria-pressed="${!!S.modige[m.id]}" aria-label="Send et hjerte">${H(S.modige[m.id]?'#fff':'var(--coral)',18)}</button></div>`).join('')}<div class="chips" style="margin-top:12px"><button class="chip" data-a="toast" data-v="Din historie bliver læst af en moderator og vises uden navn, hvis den bliver valgt.">Del din egen anonymt</button></div></div>`}
   <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>Modtræning</b><span class="streak">${H('var(--coral)',14)} ${S.mod.streak} dage</span></div><p style="margin-top:8px;font:900 19px/1.25 Nunito,sans-serif">${esc(MODTRAEN[new Date().getDay() % MODTRAEN.length])}</p><p class="note">Dagens lille modige handling i den virkelige verden. Ingen straf, hvis du springer over.</p><div style="margin-top:10px">${S.mod.done ? '<div class="done">Klaret i dag. Godt gået!</div>' : '<button class="btn dark" data-a="moddone">Jeg gjorde det</button>'}</div></div>
   <div class="panel"><b>Øv den svære samtale</b><p class="muted" style="font-size:14px;margin-top:4px">Øv med Corago AI, før du siger det i virkeligheden.</p><div class="chips" style="margin-top:10px">${PRACTICE.map((x,i) => TEEN() && i!==1 ? '' : `<button class="chip" data-a="practice" data-v="${i}">${esc(x.n)}</button>`).join('')}</div></div>
@@ -535,6 +552,42 @@ function leg(){
   <div class="seg"><button class="${S.cap.m===1?'on':''}" data-a="capm" data-v="1">Om 1 måned</button><button class="${S.cap.m===12?'on':''}" data-a="capm" data-v="12">Om 1 år</button></div>
   <div style="margin-top:12px"><button class="btn dark" data-a="capsend">Forsegl tidskapslen</button></div>
   ${S.caps.map(c => `<div class="done" style="margin-top:10px">Til ${esc(P(c.to).n)} · åbnes ${esc(c.d)}</div>`).join('')}</div>
+  <p class="sample">Prototype med eksempeldata</p></div>`;
+}
+function treCard(){
+  const t = S.tre, p = P(t.to);
+  return `<div class="nudge"><span class="tre3" aria-hidden="true">3</span><p class="t">3 ord med ${esc(p.n)}<small>${t.done ? 'Afsløret · tag snakken i aften' : esc(p.n) + ' har skrevet sine ord. Din tur'}</small></p><button data-a="treopen" data-v="home">${t.done ? 'Se ordene' : 'Spil'}</button></div>`;
+}
+function treLeg(){
+  const t = S.tre, p = P(t.to);
+  return `<div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>3 ord</b><span class="tag">Ny</span></div><p class="muted" style="font-size:14px;margin-top:4px">I skriver hver 3 ord, som I tror, den anden tænker. Ordene afsløres samtidig, og så har I noget at snakke om.</p><div style="margin-top:10px"><button class="btn dark" data-a="treopen" data-v="leg">${t.done ? 'Se jeres ord' : 'Spil med ' + esc(p.n)}</button></div></div>`;
+}
+function treord(){
+  const t = S.tre, p = P(t.to), q = treQ(), pop = S.treAnim ? 'pop' : '';
+  const back = `<button class="back" data-a="tab" data-v="${S.treBack}" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button>`;
+  const words = (arr, hits, tap) => `<div class="w3row">${arr.map((w,i) => { const on = hits && hits[i], inner = (on ? H('#fff',16) : '') + esc(w), st = `style="animation-delay:${.2 + i * .25}s"`;
+    return tap ? `<button class="w3w ${on ? 'hit' : ''} ${pop}" data-a="trehit" data-v="${i}" aria-pressed="${!!on}" ${st}>${inner}</button>` : `<span class="w3w ${on ? 'hit' : ''} ${pop}" ${st}>${inner}</span>`; }).join('')}</div>`;
+  const nMie = t.miehit ? t.miehit.filter(Boolean).length : 0, nMe = Object.values(t.hit).filter(Boolean).length;
+  const body = t.done
+    ? `<div class="kband" style="background:linear-gradient(160deg,#3A2452,#2B1B3D)"><p style="opacity:.8;font-size:13px;font-weight:800">Runde ${t.round} · afsløret samtidig</p><b style="font-size:19px;display:block;margin-top:4px">${esc(q)}</b>
+      <p style="margin-top:16px;font-weight:800;opacity:.9">Du tror, ${esc(p.n)} tænker:</p>${words(t.w, t.miehit, false)}
+      <p style="margin-top:16px;font-weight:800;opacity:.9">${esc(p.n)} tror, du tænker:</p>${words(t.their, t.hit, true)}
+      ${t.miehit ? `<p style="margin-top:16px;font:900 20px Nunito,sans-serif">I ramte ${nMie + nMe} af 6 ord</p>` : ''}</div>
+      <p class="note">Tryk på de af ${esc(p.n)}s ord, der rammer rigtigt. ${t.miehit ? `${esc(p.n)} har markeret ${nMie} af dine som rigtige.` : `${esc(p.n)} markerer dine ord lige nu …`}</p>
+      <div class="panel"><b>Snak om det</b><p class="muted" style="font-size:14px;margin-top:4px">Ordene er bare en begyndelse. Tag snakken i aften, ansigt til ansigt.</p>${TRE_TALK.map(x => `<p style="margin-top:8px;display:flex;gap:8px;align-items:center">${H('var(--coral)',16)}<span>${esc(x)}</span></p>`).join('')}
+      <div class="chips" style="margin-top:12px"><button class="chip on" data-a="tresnak">Forbered snakken med Corago AI</button></div><p class="note">Corago AI stiller spørgsmål, men vælger aldrig ordene for dig.</p></div>
+      <div style="margin-top:14px"><button class="btn ghost" data-a="trenew">Start en ny runde (demo)</button></div>`
+    : `<div class="panel"><p class="muted" style="font-size:13px">Runde ${t.round} med ${esc(p.n)}</p><b style="font-size:19px">${esc(q)}</b>
+      <div class="lock">${ico(IC.lock)}<span>${esc(p.n)} har skrevet sine 3 ord. I ser hinandens ord samtidig, når du også har skrevet dine.</span></div>
+      <div class="w3in">${[0,1,2].map(i => `<label style="position:absolute;left:-9999px" for="w${i}">Ord ${i+1}</label><input id="w${i}" maxlength="18" autocomplete="off" placeholder="Ord ${i+1}" value="${esc(t.w[i])}">`).join('')}</div>
+      <p class="note">Ét ord i hvert felt. Ingen forslag her: ordene skal være dine egne.</p>
+      <div style="margin-top:12px"><button class="btn" data-a="trelock" ${t.w.every(w => w.trim()) ? '' : 'disabled'}>Lås mine ord</button></div></div>
+      <div class="panel steps"><b>Sådan virker 3 ord</b><p><b>1</b><span>Efter 3 dage med en ny date, og hver uge for par, beder Corago jer begge om 3 ord.</span></p><p><b>2</b><span>I skriver hver de 3 ord, I tror, den anden tænker.</span></p><p><b>3</b><span>Når begge har svaret, afsløres ordene samtidig. Ingen kan se den andens ord først.</span></p><p><b>4</b><span>I markerer, hvilke ord der rammer, og tager snakken.</span></p></div>`;
+  const freq = `<div class="panel"><b>Hvor tit?</b><div class="seg seg3">${[['uge','Hver uge'],['2uger','Hver 2. uge'],['pause','Pause']].map(([k,n]) => `<button class="${t.freq===k ? 'on' : ''}" data-a="tref" data-v="${k}">${n}</button>`).join('')}</div><p class="note">${t.freq==='pause' ? 'Legen er sat på pause. I kan starte den igen når som helst.' : `Næste runde kommer om ${t.freq==='uge' ? 7 : 14} dage.`} Begge skal sige ja til legen, og begge kan sætte den på pause. Nye dates får første runde efter 3 dage.</p></div>`;
+  const hist = t.hist.length ? `<h2>Tidligere runder</h2>${t.hist.map(h => `<div class="panel" style="margin-top:8px"><p class="muted" style="font-size:13px">${esc(h.when)} · I ramte ${h.hits} af 6</p><p style="margin-top:6px"><b>Dig:</b> ${h.mine.map(esc).join(', ')}</p><p style="margin-top:4px"><b>${esc(p.n)}:</b> ${h.theirs.map(esc).join(', ')}</p></div>`).join('')}` : '';
+  return `<div class="scr"><div class="top">${back}<b>3 ord</b></div>
+  <h1>3 ord med ${esc(p.n)}</h1><p class="muted">Gæt, hvad den anden tænker. Afslør det samtidig. Snak om det.</p>
+  ${body}${freq}${hist}
   <p class="sample">Prototype med eksempeldata</p></div>`;
 }
 const FOCUS = {
@@ -562,9 +615,10 @@ function home(){
   <h1>Hvad vil du sige i dag?</h1>
   <button class="hero" data-a="tab" data-v="jar">${jarSVG(S.jarN)}<div><b>Din hjertebog</b><p class="s">${S.jarN} varme ord i år og ${S.promises.filter(x => x.dir==='in' && !x.done).length} løfter til gode.</p><span class="lnk">Åbn hjertebogen</span></div></button>
   ${par ? iniCard() : focusCard()}
+  ${par ? treCard() : ''}
   ${(() => { const n = NUDGES[new Date().getDay() % 3]; return `<div class="nudge"><p class="t">${n[0]}<small>Dagens lille skub</small></p><button data-a="pick" data-v="${n[1]}">${n[2]}</button></div>`; })()}
   ${S.set.remind ? REMIND.map(r => `<div class="nudge">${av(P(r.p))}<p class="t">${esc(r.t)}<small>Påmindelse · kan slås fra under Tryghed</small></p><button data-a="remind" data-v="${r.p}" data-x="${r.type}">${esc(r.b)}</button></div>`).join('') : ''}
-  <button class="playhero" data-a="tab" data-v="leg"><span class="ic">${ico(IC.spil)}</span><span><b>Keder du dig?</b><span style="display:block;font-size:14px;color:#5A3348">Dagens spørgsmål, Tør du?-kort, Dette eller hint og tidskapsler</span></span></button>
+  <button class="playhero" data-a="tab" data-v="leg"><span class="ic">${ico(IC.spil)}</span><span><b>Keder du dig?</b><span style="display:block;font-size:14px;color:#5A3348">Dagens spørgsmål, 3 ord, Tør du?-kort, Dette eller hint og tidskapsler</span></span></button>
   ${par ? `<div class="goal"><div style="display:flex;justify-content:space-between;gap:10px"><b>Fælles mål med Mie</b><span class="muted" style="font-weight:900">${S.goal.n}/30</span></div><p class="muted" style="font-size:14px">30 dage med et kompliment</p><div class="bar"><i style="width:${Math.round(S.goal.n / 30 * 100)}%"></i></div></div>` : ''}
   ${!par ? '' : (() => { const p = PEOPLE.find(x => x.rel==='kaereste'); return `<h2>Til ${esc(p.n)} med ét tryk</h2><div class="chips">${PARTNER_ASK.filter(a => allowsType(p.rel, a.id)).map(a => `<button class="chip" data-a="quick" data-v="${a.id}">${esc(a.label)}</button>`).join('')}</div><p class="note">Sætningen er skrevet for dig. Du kan fortryde i 4 sekunder.</p>`; })()}
   <h2>Send noget</h2>
@@ -734,7 +788,7 @@ function render(){
   else if (S.scr==='ung') body = ungScr();
   else if (S.scr==='compose') body = compose() + tabs();
   else if (S.scr==='sent') body = compose() + tabs() + sentOver();
-  else body = ({home, inbox, me, spar, jar, leg, kredse})[S.tab]() + tabs();
+  else body = ({home, inbox, me, spar, jar, leg, kredse, treord})[S.tab]() + tabs();
   app.innerHTML = body + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '') + (S.undo && S.scr==='main' ? `<div class="toast" role="status" style="display:flex;align-items:center;gap:12px"><span style="flex:1">${esc(T(S.undo.type).n)} til ${esc(P(S.undo.to).n)} sendes …</span><button data-a="undo" style="background:#fff;color:var(--plum);border-radius:14px;padding:8px 14px;font-weight:900;min-height:40px">Fortryd</button></div>` : '');
   if (keep && $('#'+keep)) { const el = $('#'+keep); el.focus(); if (el.setSelectionRange && el.value!==undefined && el.tagName!=='SELECT') el.setSelectionRange(el.value.length, el.value.length); }
 }
@@ -839,6 +893,17 @@ const A = {
   kcreate(){ const nm=S.nk.n.trim(); if (!nm) { toast('Giv kredsen et navn.'); return; }
     const id='k' + Date.now().toString(36); S.kredse.push({id, n:nm, kind:S.nk.kind, m:[], goal:null, feed:[], qs:[]});
     S.nk={n:'', kind:'arbejde'}; S.kid=id; S.kinv=true; S.kc={mode:null, text:'', to:null, anon:true}; render(); toast('Kredsen er oprettet. Inviter med linket.'); },
+  treopen(v){ S.treBack = v || 'home'; S.tab='treord'; go('main'); },
+  trelock(v, el){ const t=S.tre; if (t.w.some(w => !w.trim())) return; if (t.w.some(w => /\s/.test(w.trim()))) { toast('Kun ét ord i hvert felt.'); return; }
+    t.w=t.w.map(w => w.trim()); const b=el.getBoundingClientRect(); t.done=true; t.miehit=null; S.treAnim=true; chime(); render(); $('.scr') && ($('.scr').scrollTop = 0); burst(b.left+b.width/2, b.top, 18);
+    setTimeout(() => { S.treAnim=false; }, 1500);
+    setTimeout(() => { if (!t.done) return; t.miehit=[true,false,true]; toast(`${P(t.to).n} har markeret 2 af dine ord som rigtige.`); }, 4500); },
+  trehit(v){ S.tre.hit[v]=!S.tre.hit[v]; render(); },
+  tref(v){ S.tre.freq=v; render(); },
+  trenew(){ const t=S.tre, hits=Object.values(t.hit).filter(Boolean).length + (t.miehit || []).filter(Boolean).length;
+    t.hist.unshift({when:'Runde ' + t.round, mine:t.w.slice(), theirs:t.their.slice(), hits}); t.round++; t.w=['','','']; t.done=false; t.hit={}; t.miehit=null; t.their=TRE_THEIRS[t.round % TRE_THEIRS.length];
+    render(); $('.scr') && ($('.scr').scrollTop = 0); toast(`Ny runde. ${P(t.to).n} har allerede skrevet sine ord (demo).`); },
+  tresnak(){ const t=S.tre, p=P(t.to); S.tab='spar'; go('main'); askAI(`${p.n} og jeg har lige spillet 3 ord. Spørgsmålet var: "${treQ()}" Jeg skrev: ${t.w.join(', ')}. ${p.n} skrev om mig: ${t.their.join(', ')}. Hjælp mig med at forberede en god snak om det i aften.`); },
   capsend(){ if (!S.cap.text.trim()) { toast('Skriv din besked først.'); return; } const d=new Date(); d.setMonth(d.getMonth() + S.cap.m); S.caps.unshift({to:S.cap.to, d:d.toLocaleDateString('da-DK', {day:'numeric', month:'long', year:'numeric'})}); S.cap.text=''; toast(`Tidskapslen til ${P(S.cap.to).n} er forseglet.`); }
 };
 document.addEventListener('submit', e => { if (e.target.id==='askf') { e.preventDefault(); const q=$('#q'); askAI(q.value); } });
@@ -853,6 +918,7 @@ document.addEventListener('input', e => {
   if (e.target.id==='cond') S.c.cond=e.target.value;
   if (e.target.id==='qa') { S.q.ans=e.target.value; const b=$('[data-a=qsend]'); if (b) b.disabled=!S.q.ans.trim(); }
   if (e.target.id==='cap') S.cap.text=e.target.value;
+  if (/^w[012]$/.test(e.target.id)) { S.tre.w[+e.target.id[1]]=e.target.value; const b=$('[data-a=trelock]'); if (b) b.disabled=S.tre.w.some(w => !w.trim()); }
   if (e.target.id==='letter') S.letter=e.target.value;
   if (e.target.id==='kname') S.nk.n=e.target.value;
   if (e.target.id==='ktext') S.kc.text=e.target.value;

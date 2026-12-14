@@ -8,6 +8,7 @@ Eller download `index.html` og åbn den lokalt i en browser.
 
 ## Nyt i denne version (december 2026)
 
+- **3 ord (ny leg):** efter 3 dage med en ny date, og hver uge for par, skriver I hver 3 ord, som I tror, den anden tænker. Ordene afsløres samtidig, I markerer hvilke der rammer, og appen giver spørgsmål til snakken bagefter. Corago AI kan hjælpe med at forberede snakken, men foreslår aldrig ord. Findes på forsiden og under Leg (ikke i Corago Ung).
 - **Aldersvalg ved oprettelse:** voksne bekræfter med MitID og får den fulde Corago. 14–17-årige får **Corago Ung**.
 - **Corago Ung er sikret:** også unge bekræfter alderen med MitID, så voksne ikke kan lade som om, de er unge. Demoen har en knap, der viser, at en voksen, der siger 15, bliver afvist.
 - **Corago Ung er børnevenlig:** ingen kys, dates, penge, anonyme beskeder, Kredse, Dagens modige eller TikTok-deling. Kun venner og familie, og AI-coachen henviser til BørneTelefonen 116 111.
