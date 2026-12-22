@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HeartDrop</title>
+<meta name="description" content="Send det, der er svært at sige: et kram, et tak eller et undskyld.">
+<meta name="theme-color" content="#2B1B3D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HeartDrop">
+<meta property="og:title" content="Du har fået en HeartDrop">
+<meta property="og:description" content="Nogen har sendt dig noget, der kan være svært at sige. Åbn kortet.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--plum:#2B1B3D;--coral:#E8505B;--bg:#F6F3FA;--pill:#ECE7F4;--card:#fff;--ink:#2B1B3D;--muted:#6B5F7C;--calm:#EAF1F0;--calmink:#2F5752}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;height:100dvh;margin:0}
+body{background:radial-gradient(80% 60% at 50% 0%,#3a2552,#140c1d);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.phone{position:relative;width:100%;height:100%;background:radial-gradient(140% 45% at 50% 0%,#FCE6E9 0%,var(--bg) 62%);display:flex;flex-direction:column;overflow:hidden}
+.appin{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+@media(min-width:520px){.phone{width:400px;height:min(100% - 40px,860px);border-radius:44px;box-shadow:0 0 0 10px #0d0814,0 30px 60px #0008}}
+.scr{flex:1;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 24px}
+h1{font:900 30px/1.08 Nunito,sans-serif;margin:6px 0 4px;letter-spacing:-.01em}
+h2{font:800 19px/1.2 Nunito,sans-serif;margin:22px 0 10px}
+p{margin:0}
+.muted{color:var(--muted)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:30px;background:var(--coral);color:#fff;font:900 18px Nunito,sans-serif}
+.btn.dark{background:var(--plum)}
+.btn.ghost{background:var(--pill);color:var(--plum)}
+.btn:disabled{opacity:.4;cursor:default}
+.top{display:flex;align-items:center;gap:10px;min-height:44px}
+.back{width:44px;height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center}
+.tabs{display:flex;background:#ffffffe6;backdrop-filter:blur(12px);border-top:1px solid var(--pill);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-size:12px;color:var(--muted);position:relative}
+.tabs button.on{color:var(--plum)}
+.tabs .plus{width:52px;height:52px;border-radius:26px;background:var(--coral);display:grid;place-items:center;margin-top:-18px;box-shadow:0 6px 14px #e8505b55}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--coral);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{box-shadow:0 10px 24px -18px #2b1b3d66;background:var(--card);border-radius:22px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:104px;text-align:center;font-weight:800;font-size:14px;line-height:1.15}
+.tile .ic{width:46px;height:46px;border-radius:16px;background:linear-gradient(160deg,#FFF1F2,#EDE5F7);display:grid;place-items:center;color:var(--plum)}
+.tile.sel{outline:3px solid var(--coral)}
+.tile.calm .ic{background:var(--calm);color:var(--calmink)}
+.hgrid{position:relative;width:100%;max-width:360px;aspect-ratio:360/330;margin:4px auto 0}
+.hgrid>svg{position:absolute;inset:0;width:100%;height:100%}
+.hgrid path{fill:#fff;fill-opacity:.55;stroke:var(--coral);stroke-opacity:.5;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round}
+.hb{position:absolute;width:18.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;color:var(--plum);font-weight:800;font-size:12px;line-height:1.05;text-align:center;box-shadow:0 10px 20px -14px #2b1b3d88;transition:transform .15s}
+.hb:active{transform:translate(-50%,-50%) scale(.94)}
+.hb svg{width:20px;height:20px;flex:none}
+.hb:disabled{opacity:.3;cursor:default}
+.people{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.person{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:70px;font-size:13px;font-weight:800}
+.av{width:58px;height:58px;border-radius:29px;display:grid;place-items:center;font:900 22px Nunito,sans-serif;color:#fff}
+.person.sel .av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--coral)}
+.feed{display:flex;flex-direction:column;gap:8px}
+.row{box-shadow:0 10px 24px -18px #2b1b3d66;background:var(--card);border-radius:20px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.row .av{width:44px;height:44px;font-size:17px;flex:none}
+.row b{font-weight:900}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:22px;background:var(--pill);font-weight:800;font-size:15px;text-align:left}
+.chip.on{background:var(--plum);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+textarea,input,select{width:100%;font:600 16px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--pill);border-radius:18px;padding:14px}
+textarea{min-height:110px;resize:vertical}
+label.l{display:block;font-weight:800;margin:14px 0 6px}
+.panel{box-shadow:0 10px 24px -18px #2b1b3d66;background:var(--card);border-radius:22px;padding:16px;margin-top:14px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}
+.tog{width:52px;height:32px;border-radius:16px;background:#cfc7db;position:relative;flex:none}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .2s}
+.tog[aria-checked=true]{background:var(--coral)}
+.tog[aria-checked=true]::after{left:24px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--pill);border-radius:22px;padding:4px;gap:4px;margin-top:10px}
+.seg button{min-height:44px;border-radius:18px;font-weight:800}
+.seg button.on{background:var(--card)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+.calmscr{background:var(--calm)}
+.calmscr .chip{background:#fff;color:var(--calmink)}
+.calmscr .btn{background:var(--calmink)}
+.req{background:var(--card);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.req .head{display:flex;gap:12px;align-items:center}
+.req .msg{font:800 20px/1.25 Nunito,sans-serif}
+.reward{background:#FDEBEC;border-radius:16px;padding:12px 14px;font-weight:700;font-size:15px}
+.reward b{font-weight:900;color:#b3303a}
+.done{background:var(--pill);border-radius:16px;padding:10px 14px;font-weight:800}
+.medal{display:flex;gap:14px;align-items:flex-start;background:var(--card);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 10px 24px -18px #2b1b3d66}
+.medal .md{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FFE3A3,#E8A93B 70%);box-shadow:inset 0 -3px 0 #c4862366,0 0 0 4px #F7D9CA}
+.medal .md.mod{background:radial-gradient(circle at 35% 30%,#FBD6E5,#E8505B 75%);box-shadow:inset 0 -3px 0 #a8303a55,0 0 0 4px #FBE4EC}
+.medal b{display:block}
+.medal .pr{font-size:14px;margin-top:4px;color:#5A3348}
+.helpask{background:linear-gradient(160deg,#FFF4E6,#FBE4EC);border-radius:22px;padding:16px;margin-top:14px}
+.over{position:absolute;inset:0;background:var(--plum);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px;text-align:center;z-index:5}
+.dots{display:flex;align-items:center;gap:14px;background:#F1EEF7;border-radius:40px;padding:18px 26px}
+.dots i{width:22px;height:22px;border-radius:11px;background:var(--plum);opacity:0;animation:pop .35s ease-out forwards}
+.dots i:nth-child(1){animation-delay:.1s;--o:.3}
+.dots i:nth-child(2){animation-delay:.35s;--o:.6}
+.dots svg{width:34px;height:30px;transform:scale(0);animation:hpop .5s cubic-bezier(.3,1.6,.5,1) .7s forwards}
+@keyframes pop{from{opacity:0;transform:scale(0)}to{opacity:var(--o);transform:scale(1)}}
+@keyframes hpop{to{transform:scale(1)}}
+.fade{animation:fd .5s ease-out 1.1s both}
+@keyframes fd{from{opacity:0;transform:translateY(10px)}}
+.start{background:var(--plum);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:56px 24px 30px}
+.start h1{font-size:56px;margin-top:26px}
+.toast{position:absolute;left:16px;right:16px;bottom:90px;background:var(--plum);color:#fff;border-radius:18px;padding:14px 16px;font-weight:800;z-index:9;animation:fd .3s}
+.sample{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}
+.hero{display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center;background:radial-gradient(90% 80% at 8% 0%,#ffffff14,transparent 60%),radial-gradient(70% 60% at 22% 100%,#E0905A1c,transparent 70%),linear-gradient(160deg,#2E1D40,#3E2652 55%,#2A1A38);color:#fff;border-radius:28px;padding:14px 18px 14px 12px;margin-top:14px;box-shadow:inset 0 1px 0 #ffffff1a,inset 0 0 0 1px #ffffff0d,0 22px 40px -22px #1a0f26;text-align:left;width:100%}
+.hero b{font:900 22px/1.1 Nunito,sans-serif;display:block}
+.hero .s{opacity:.8;font-size:14px;margin-top:4px}
+.hero .lnk{display:inline-block;margin-top:10px;background:#ffffff10;box-shadow:inset 0 0 0 1px #F3D2BC40;color:#F6DCCB;border-radius:14px;padding:6px 12px;font-weight:800;font-size:14px}
+.streak{display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:16px;padding:6px 12px;font-weight:800;font-size:13px;box-shadow:0 6px 16px -12px #2b1b3d88}
+.nudge{display:flex;gap:12px;align-items:center;background:#fff;border-radius:22px;padding:14px 16px;margin-top:12px;box-shadow:0 10px 24px -18px #2b1b3d66}
+.nudge .t{flex:1;font-weight:800;line-height:1.3}
+.nudge .t small{display:block;color:var(--muted);font-weight:700;font-size:13px}
+.nudge button{background:var(--coral);color:#fff;border-radius:18px;padding:10px 14px;min-height:44px;font-weight:900;flex:none}
+.card{border-radius:28px;padding:20px 20px 16px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;box-shadow:0 22px 40px -24px #2b1b3d;position:relative;overflow:hidden}
+.card .ct{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;opacity:.9}
+.card .cm{font:900 24px/1.2 Nunito,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.card .cf{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;opacity:.9}
+.card.unfold{animation:unfold .7s cubic-bezier(.2,1.3,.4,1)}
+@keyframes unfold{from{transform:perspective(600px) rotateX(55deg) scale(.85);opacity:0}}
+.sws{display:flex;gap:10px;overflow-x:auto;padding:4px 2px}
+.sw2{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:800;position:relative}
+.sw2 span.c{width:58px;height:58px;border-radius:18px;display:block;box-shadow:0 8px 16px -10px #2b1b3d}
+.sw2.on span.c{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--coral)}
+.plusb{position:absolute;top:-6px;right:-8px;background:linear-gradient(160deg,#F7D48B,#E3A84E);color:#3b2a0a;font-size:10px;font-weight:900;border-radius:8px;padding:2px 6px}
+.env{position:relative;width:100%;height:178px;border-radius:24px;background:linear-gradient(170deg,#fff,#F3EDF9);box-shadow:0 18px 32px -22px #2b1b3d;overflow:hidden}
+.env .flap{position:absolute;left:0;right:0;top:0;height:96px;background:linear-gradient(180deg,#EFE6F8,#E2D5F0);clip-path:polygon(0 0,100% 0,50% 100%)}
+.env .seal{position:absolute;left:50%;top:96px;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:27px;background:radial-gradient(circle at 35% 30%,#F57B84,#C93546);display:grid;place-items:center;box-shadow:0 6px 14px #c9354666;animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.08)}}
+.env .et{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-weight:900;font-size:17px}
+.env .et small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+.fly{position:absolute;animation:fly 1.6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fly{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(var(--s)) rotate(var(--r));opacity:0}}
+.jarw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.jarw .card{min-height:150px;padding:16px}
+.jarw .card .cm{font-size:18px}
+.chat{flex:1;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.b{max-width:86%;padding:12px 15px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.b.u{align-self:flex-end;background:var(--plum);color:#fff;border-bottom-right-radius:6px}
+.b.a{align-self:flex-start;background:var(--card);border-bottom-left-radius:6px}
+.b.a .use{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.b.a .use button{background:#FDEBEC;color:#b3303a;border-radius:16px;padding:8px 12px;min-height:40px;font-weight:800;font-size:14px;text-align:left}
+.ask{display:flex;gap:8px;padding:10px 12px;background:var(--bg);border-top:1px solid var(--pill)}
+.ask textarea{min-height:48px;height:48px;border-radius:24px;padding:12px 16px;resize:none}
+.ask .go{width:48px;height:48px;border-radius:24px;background:var(--coral);display:grid;place-items:center;flex:none;color:#fff}
+.ask .go:disabled{opacity:.4}
+.aihead{padding:16px 18px 0}
+.aibadge{display:inline-flex;align-items:center;gap:6px;background:var(--pill);border-radius:14px;padding:4px 10px;font-size:13px;font-weight:800}
+.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dotc{display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:6px;vertical-align:-1px}
+.tag{display:inline-block;background:#FDEBEC;color:#b3303a;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900;margin-left:6px}
+.seg button:disabled{opacity:.4;cursor:default}
+.nudge .av{width:44px;height:44px;font-size:17px;flex:none}
+.lock{display:flex;gap:8px;align-items:center;background:var(--pill);border-radius:14px;padding:10px 12px;margin-top:12px;font-weight:700;font-size:14px}
+.playhero{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:linear-gradient(160deg,#FFE1D6,#F7B7C0);border-radius:24px;padding:16px 18px;margin-top:12px;box-shadow:0 10px 24px -18px #2b1b3d66}
+.playhero b{font:900 20px/1.15 Nunito,sans-serif;display:block}
+.playhero .ic{width:52px;height:52px;border-radius:18px;background:#fff;display:grid;place-items:center;flex:none;color:var(--coral)}
+.goal{background:var(--card);border-radius:22px;padding:14px 16px;margin-top:12px;box-shadow:0 10px 24px -18px #2b1b3d66}
+.bar{height:10px;border-radius:5px;background:var(--pill);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:5px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.pair button{min-height:88px;border-radius:20px;background:var(--pill);font:900 19px Nunito,sans-serif}
+.kc{flex:none;width:150px;border-radius:22px;padding:14px;color:#fff;text-align:left;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 14px 26px -18px #2b1b3d}
+.kc b{font:900 17px/1.15 Nunito,sans-serif}
+.kc small{display:block;opacity:.85;font-weight:700;font-size:13px}
+.kband{border-radius:28px;padding:18px;color:#fff;margin-top:6px;box-shadow:0 18px 36px -22px #2b1b3d}
+.stack{display:flex;margin-top:12px}
+.stack span{width:36px;height:36px;border-radius:18px;border:2px solid #fff;display:grid;place-items:center;font:900 14px Nunito,sans-serif;color:#fff;margin-left:-8px}
+.stack span:first-child{margin-left:0}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.acts button{background:var(--card);border-radius:18px;min-height:56px;padding:10px 12px;font-weight:800;text-align:left;display:flex;gap:8px;align-items:center;box-shadow:0 10px 24px -18px #2b1b3d66}
+.acts button svg{color:var(--coral);flex:none}
+.klink{display:flex;gap:8px;align-items:center;background:var(--pill);border-radius:16px;padding:8px 8px 8px 14px;font-weight:800;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+.dare{background:linear-gradient(160deg,#3A2452,#2B1B3D);color:#fff;border-radius:22px;padding:18px;margin-top:12px;font:900 20px/1.25 Nunito,sans-serif;animation:unfold .6s cubic-bezier(.2,1.3,.4,1)}
+.tre3{width:44px;height:44px;border-radius:16px;background:var(--plum);color:#fff;display:grid;place-items:center;font:900 22px Nunito,sans-serif;flex:none}
+.w3row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.w3w{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:22px;background:#fff;color:var(--plum);font:900 18px Nunito,sans-serif;overflow-wrap:anywhere}
+.w3w.hit{background:var(--coral);color:#fff}
+.w3w.pop{animation:unfold .6s cubic-bezier(.2,1.3,.4,1) both}
+.w3in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.w3in input{text-align:center;font-weight:800;padding:14px 6px}
+.steps p{display:flex;gap:10px;margin-top:8px;font-size:15px}
+.steps p b{flex:none;width:24px;height:24px;border-radius:12px;background:var(--pill);display:grid;place-items:center;font-size:13px}
+.live{background:linear-gradient(160deg,#fff,#FDEFF1);border-radius:22px;padding:16px;margin-top:12px;box-shadow:0 10px 24px -18px #2b1b3d66}
+.live .big{font:900 22px/1.2 Nunito,sans-serif;margin-top:6px}
+.live .big span{color:var(--coral);font-variant-numeric:tabular-nums}
+.pulse{width:10px;height:10px;border-radius:5px;background:var(--coral);box-shadow:0 0 0 0 #e8505b88;animation:pulse 1.8s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #e8505b00}100%{box-shadow:0 0 0 0 #e8505b00}}
+.wave{display:flex;gap:10px;align-items:center;background:var(--pill);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}
+.wave svg{color:var(--coral);flex:none}
+.invite{display:flex;gap:12px;align-items:center;background:#ffffff18;border-radius:18px;padding:12px 14px;margin-bottom:16px;text-align:left}
+.invite .av{width:44px;height:44px;font-size:17px;flex:none}
+.invite small{display:block;opacity:.75;font-weight:700;font-size:13px}
+.sendbar{position:sticky;bottom:-24px;margin:18px -18px -24px;padding:14px 18px 18px;background:linear-gradient(180deg,#F6F3FA00,var(--bg) 28%);z-index:2}
+.calmscr .sendbar{background:linear-gradient(180deg,#EAF1F000,var(--calm) 28%)}
+.why{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px}
+.sheet{position:absolute;inset:0;background:#2b1b3d66;display:flex;align-items:flex-end;z-index:6}
+.sheet>div{background:var(--bg);width:100%;border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+.empty{text-align:center;padding:28px 18px}
+.empty p{margin-top:6px}
+.sec{font:900 13px Nunito,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 0 0}
+.linkb{align-self:flex-start;color:var(--muted);font-size:13px;font-weight:800;min-height:44px;padding:0 4px;text-decoration:underline}
+.aihead{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+html,body{overscroll-behavior:none}
+.start input{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.start input::placeholder{color:#ffffff88}
+.cardbtn{display:block;width:100%;padding:0;text-align:left;border-radius:28px}
+.viewer{position:absolute;inset:0;z-index:7;background:#140c1df5;display:flex;flex-direction:column;justify-content:safe center;gap:12px;padding:calc(24px + env(safe-area-inset-top,0px)) 18px 24px;overflow-y:auto}
+.viewer .card{min-height:300px}.viewer .card .cm{font-size:28px}
+.viewer img{width:100%;max-height:60vh;object-fit:contain;border-radius:20px;display:block}
+.viewer .vnote{color:#fff;opacity:.75;text-align:center;font-size:14px}
+.viewer .btn.ghost{background:#3a2d48;color:#fff}
+.over .btn.ghost{background:#ffffff1f;color:#fff}
+.over input{background:#ffffff14;border-color:#ffffff33;color:#fff}
+.over{overflow-y:auto;justify-content:safe center}
+.toast{z-index:9;cursor:pointer}
+.hb{width:19.6%;font-size:11px}
+.steps{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:15px}
+.steps i{font-style:normal;flex:none;width:24px;height:24px;border-radius:12px;background:var(--pill);display:grid;place-items:center;font-size:13px;font-weight:900}
+.replybub{margin-top:16px;background:var(--plum);color:#fff;border-radius:24px 24px 24px 8px;padding:18px 20px;font:900 24px/1.25 Nunito,sans-serif;animation:unfold .7s cubic-bezier(.2,1.3,.4,1)}
+.tabs button.on{color:var(--plum)}
+
+</style>
+</head>
+<body>
+<div class="phone"><div id="app" class="appin"><div class="scr"><h1>HeartDrop</h1><p class="muted">Indlæser …</p></div></div><div id="fx" aria-hidden="true"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hrt" viewBox="-40 -34 80 66"><path d="M0 28 C -28 10, -38 -4, -34 -16 C -30 -28, -12 -32, 0 -18 C 12 -32, 30 -28, 34 -16 C 38 -4, 28 10, 0 28 Z" fill="currentColor"/></symbol></svg>
+<noscript><p style="padding:24px;font-family:sans-serif">HeartDrop kræver JavaScript.</p></noscript>
+<script>
+"use strict";
+// HeartDrop – testversion. Kører uden server: en HeartDrop ligger i selve linket.
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H = (c='var(--coral)', w=20) => `<svg width="${w}" height="${w*0.83}" style="color:${c}" aria-hidden="true"><use href="#hrt"/></svg>`;
+const ico = p => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+
+const IC = {
+  kram: '<path d="M7 5C3 7 3 16 9 19"/><path d="M17 5c4 2 4 11-2 14"/><path d="M12 15l-2.4-2.3a1.6 1.6 0 1 1 2.4-2 1.6 1.6 0 1 1 2.4 2z"/>',
+  kys: '<path d="M3 12c3-4 6-4 9-2 3-2 6-2 9 2-3 4-6 5-9 5s-6-1-9-5z"/><path d="M3 12h18"/>',
+  date: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 18l-2-2a1.3 1.3 0 1 1 2-1.6 1.3 1.3 0 1 1 2 1.6z"/>',
+  undskyld: '<path d="M12 21v-8"/><path d="M12 13c-4 0-6-3-6-6 3 0 6 2 6 6z"/><path d="M12 13c4 0 6-3 6-6-3 0-6 2-6 6z"/><path d="M8 21h8"/>',
+  tak: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+  ring: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  savner: '<path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11z"/>',
+  stolt: '<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+  svaer: '<path d="M9 11h6v10H9z"/><path d="M12 3c-2 3-2 5 0 6 2-1 2-3 0-6z"/>',
+  tillykke: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18"/><path d="M12 9c-1.5-3.5-5.5-4-5.5-1.5S9.5 9 12 9c2.5 0 5.5 0 5.5-1.5S13.5 5.5 12 9z"/>',
+  spil: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  hjerte: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+};
+const TYPES = [
+  {id:'kram', n:'Kram', s:['Kom her, jeg trænger til et kram.','Et kram fra mig, bare fordi.','Jeg sender et kram, indtil jeg kan give dig et rigtigt.']},
+  {id:'kys', n:'Kys', s:['Jeg skylder dig et kys.','Et kys på kinden fra mig.','Jeg glæder mig til at kysse dig i aften.']},
+  {id:'date', n:'Date', s:['Skal vi gå en tur på lørdag?','Må jeg invitere dig på middag?','Kaffe og en snak, bare os to?']},
+  {id:'undskyld', n:'Undskyld', s:['Undskyld for det, jeg sagde. Det var ikke fair.','Jeg har tænkt over det, og jeg er ked af det.','Kan vi starte forfra? Undskyld.']},
+  {id:'tak', n:'Tak', s:['Jeg er taknemmelig for dig.','Tak for hjælpen, det betød meget.','Tak fordi du altid er der.']},
+  {id:'ring', n:'Ring til mig', s:['Ring når du har tid.','Kan vi snakke i aften?','Jeg savner at høre din stemme.']},
+  {id:'savner', n:'Jeg savner dig', s:['Jeg savner dig.','Det er for længe siden. Jeg savner dig.','Huset er stille uden dig.']},
+  {id:'stolt', n:'Stolt af dig', s:['Jeg er så stolt af dig.','Du klarede det. Jeg er stolt.','Jeg ser, hvor hårdt du arbejder.']},
+  {id:'tillykke', n:'Tillykke', s:['Tillykke med dagen! Du fortjener det bedste.','Hip hip hurra for dig i dag.','Tillykke! Jeg er glad for, at du findes.']},
+  {id:'hjerte', n:'Fra hjertet', s:['Du betyder mere for mig, end jeg får sagt.','Jeg ville bare sige det, mens jeg tør.','Fra mit hjerte til dit: tak for dig.']},
+  {id:'svaer', n:'Svær dag', calm:true, s:['Jeg tænker på dig i dag.','Du behøver ikke svare. Jeg er her.','Jeg kommer forbi med mad, hvis du vil.']}
+];
+const T = id => TYPES.find(t => t.id === id);
+const HEART = [['dare',50,29.1],['kys',62.8,11.5],['date',83,15.2],['savner',90.2,36.2],['ring',78.7,55.8],['tak',62.5,71.3],['hjerte',50,90],['stolt',37.4,71.3],['undskyld',21.3,55.7],['svaer',9.8,36.2],['tillykke',17,15.2],['kram',37.3,11.5]];
+const HPATH = 'M180.0,96.2 L180.3,93.3 L182.2,85.1 L187.3,73.1 L196.3,59.6 L209.7,46.9 L226.8,37.5 L246.8,33.2 L267.9,34.9 L288.2,42.8 L305.6,56.3 L318.4,74.0 L325.2,94.5 L325.2,116.3 L318.4,138.1 L305.6,159.2 L288.2,179.2 L267.9,198.3 L246.8,216.4 L226.8,233.8 L209.7,250.2 L196.3,265.2 L187.3,278.2 L182.2,288.3 L180.3,294.8 L180.0,297.0 L179.7,294.8 L177.8,288.3 L172.7,278.2 L163.7,265.2 L150.3,250.2 L133.2,233.8 L113.2,216.4 L92.1,198.3 L71.8,179.2 L54.4,159.2 L41.6,138.1 L34.8,116.3 L34.8,94.5 L41.6,74.0 L54.4,56.3 L71.8,42.8 L92.1,34.9 L113.2,33.2 L133.2,37.5 L150.3,46.9 L163.7,59.6 L172.7,73.1 L177.8,85.1 L179.7,93.3 Z';
+const HP = 'M0 28 C -28 10, -38 -4, -34 -16 C -30 -28, -12 -32, 0 -18 C 12 -32, 30 -28, 34 -16 C 38 -4, 28 10, 0 28 Z';
+const R = (v, x) => ({v, x});
+const REPLIES = {
+  kram:[R('ja','Ja, kom her 🤗'), R('senere','Ikke lige nu – senere?'), R('nej','Nej tak ❤️')],
+  kys:[R('ja','Ja, kom her'), R('senere','Ikke lige nu'), R('nej','Nej tak ❤️')],
+  date:[R('ja','Ja, gerne!'), R('senere','En anden dag?'), R('nej','Nej tak ❤️')],
+  ring:[R('ja','Ringer om lidt'), R('senere','I aften?'), R('nej','Ikke i dag ❤️')],
+  undskyld:[R('ja','Tak, det betyder meget'), R('senere','Vi taler om det')],
+  tak:[R('ja','Det var så lidt'), R('ja','Tak selv')],
+  savner:[R('ja','Jeg savner også dig'), R('senere','Vi ses snart')],
+  stolt:[R('ja','Tak, det gør mig glad'), R('ja','Det var hårdt')],
+  tillykke:[R('ja','Tusind tak! 🎉'), R('ja','Du er den bedste')],
+  hjerte:[R('ja','Det rørte mig ❤️'), R('ja','Du betyder også meget for mig')],
+  svaer:[R('ja','Tak fordi du tænker på mig'), R('ja','Det betyder meget')]
+};
+const shownReply = r => r.v==='nej' ? 'Ikke lige nu' : r.x;
+const THEMES = {
+  plum:{n:'Blomme', bg:'linear-gradient(160deg,#3A2452,#2B1B3D)', ink:'#fff', acc:'#F2737C'},
+  rose:{n:'Rosé', bg:'linear-gradient(160deg,#FFE7E5,#F2A9B5)', ink:'#2B1B3D', acc:'#C93546'},
+  sunset:{n:'Solnedgang', bg:'linear-gradient(160deg,#FFC896,#E8505B 75%)', ink:'#fff', acc:'#fff', plus:1},
+  night:{n:'Stjernenat', bg:'radial-gradient(circle at 18% 18%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 78% 26%,#fffa 0 1px,transparent 2px),radial-gradient(circle at 62% 62%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 30% 80%,#fff8 0 1px,transparent 2px),linear-gradient(160deg,#1C2748,#3E2C60)', ink:'#fff', acc:'#FFB3BB', plus:1},
+  calm:{n:'Stille', bg:'linear-gradient(160deg,#F1F7F5,#D3E6E1)', ink:'#2F5752', acc:'#2F5752'}
+};
+function card(th, type, text, from, to, cls=''){
+  const t = THEMES[th] || THEMES.plum;
+  return `<div class="card ${cls}" style="background:${t.bg};color:${t.ink}"><div class="ct"><span style="color:${t.acc}">${ico(IC[type])}</span>${esc(T(type).n)}</div>
+  <p class="cm">${text ? esc(text) : '<span style="opacity:.55">Din besked vises her …</span>'}</p>
+  <div class="cf"><span>${to ? 'Til '+esc(to) : esc(from ? '' : '')}</span><span style="display:flex;align-items:center;gap:6px">Fra ${esc(from)} ${H(t.acc,16)}</span></div></div>`;
+}
+function jarLux(n){
+  const CL = [['#F6CFA0','#C07A46'],['#F3BCB4','#B5605C'],['#EBA08A','#A04E3C'],['#F4E0C2','#BE9562'],['#E9B1BE','#9A5468']];
+  const CI = {kram:1, tak:3, stolt:0, savner:4, kys:2, tillykke:0, ring:3, date:2, undskyld:4, hjerte:1, svaer:3};
+  const LB = {kram:'Kram', kys:'Kys', date:'Date', undskyld:'Undskyld', tak:'Tak', ring:'Ring', savner:'Savn', stolt:'Stolt', tillykke:'Tillykke', hjerte:'Hjerte', svaer:'Omsorg'};
+  const POS = [[40,145,-10,0],[70,147,6,0],[100,144,-7,0],[55,125,12,0],[86,125,-9,0],[37,104,7,1],[70,105,-12,0],[102,103,9,1],[55,84,-5,1],[86,84,11,0]];
+  const types = S.jar.filter(j => okFrom(j.from)).slice(0, POS.length).reverse().map(j => j.type);
+  const BODY = 'M46 41C46 47 38 49 29 51C19 53 14 61 14 73V147C14 157 22 163 34 163H106C118 163 126 157 126 147V73C126 61 121 53 111 51C102 49 94 47 94 41Z';
+  const grads = CL.map(([c, d], i) => `<radialGradient id="jx${i}" cx="42%" cy="36%" r="80%"><stop offset="0" stop-color="${c}" stop-opacity=".92"/><stop offset=".55" stop-color="${c}" stop-opacity=".6"/><stop offset="1" stop-color="${d}" stop-opacity=".82"/></radialGradient>`).join('');
+  let hearts = '';
+  for (let i = 0; i < types.length; i++){
+    const [x, y, r, bk] = POS[i], t = types[i], ci = CI[t] ?? 0, lb = (LB[t] || 'Tak').toUpperCase();
+    const sc = bk ? .39 : .45, fs = (lb.length > 6 ? 4.4 : lb.length > 4 ? 5.1 : 5.8) * (bk ? .88 : 1);
+    const drop = i === types.length - 1 && S.jarNew && Date.now() - S.jarNew < 120000 ? '<animateTransform attributeName="transform" type="translate" values="0 -110;0 3;0 0" keyTimes="0;.8;1" dur=".9s" additive="sum" fill="freeze"/>' : '';
+    hearts += `<g transform="translate(${x} ${y}) rotate(${r})"${bk ? ' opacity=".88" filter="url(#jxd)"' : ' filter="url(#jxs)"'}>${drop}<g transform="scale(${sc})"><path d="${HP}" fill="url(#jx${ci})"/><path d="${HP}" fill="url(#jxg)"/><path d="${HP}" fill="none" stroke="#FFF4EA" stroke-opacity=".5" stroke-width="1.5"/></g><ellipse cx="-6.5" cy="-6.5" rx="5" ry="2.2" fill="#fff" opacity=".55" filter="url(#jxb)" transform="rotate(-30 -6.5 -6.5)"/><text y="${(fs / 3 + .6).toFixed(1)}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="${fs.toFixed(1)}" font-weight="800" letter-spacing=".5" fill="#fff" fill-opacity=".96" filter="url(#jxt)">${esc(lb)}</text></g>`;
+  }
+  if (S.jarNew) S.jarNew = 0;
+  const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<svg viewBox="0 0 140 178" width="140" height="178" aria-hidden="true"><defs>${grads}
+  <radialGradient id="jxg" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".55"/><stop offset=".6" stop-color="#FFF6E8" stop-opacity=".12"/><stop offset="1" stop-color="#FFF6E8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="jxm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3658" stop-opacity=".55"/><stop offset="1" stop-color="#1B1026" stop-opacity=".72"/></linearGradient>
+  <radialGradient id="jxw" cx="50%" cy="82%" r="62%"><stop offset="0" stop-color="#F0A468" stop-opacity=".38"/><stop offset=".6" stop-color="#E07C5A" stop-opacity=".12"/><stop offset="1" stop-color="#E07C5A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="jxf" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset=".1" stop-color="#fff" stop-opacity=".08"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".78" stop-color="#fff" stop-opacity="0"/><stop offset=".92" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/></linearGradient>
+  <linearGradient id="jxe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#FFD9C2" stop-opacity=".55"/></linearGradient>
+  <linearGradient id="jxsw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="jxl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D9C6"/><stop offset=".3" stop-color="#E2AD8F"/><stop offset=".56" stop-color="#B5755A"/><stop offset=".8" stop-color="#CF977A"/><stop offset="1" stop-color="#8A5440"/></linearGradient>
+  <linearGradient id="jxlt" x1="0" x2="1"><stop offset="0" stop-color="#C98A6C"/><stop offset=".35" stop-color="#FFF0E6"/><stop offset=".6" stop-color="#E7B79C"/><stop offset="1" stop-color="#B57759"/></linearGradient>
+  <filter id="jxbr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .32 0 0 0 -.1" result="w"/><feComposite in="w" in2="SourceAlpha" operator="in" result="wc"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="wc"/></feMerge></filter>
+  <filter id="jxsh" x="-50%" y="-300%" width="200%" height="700%"><feGaussianBlur stdDeviation="3.2"/></filter>
+  <filter id="jxs" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="1.4" stdDeviation="1" flood-color="#120a1a" flood-opacity=".45"/></filter>
+  <filter id="jxd" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".28"/></filter>
+  <filter id="jxt" x="-20%" y="-50%" width="140%" height="200%"><feDropShadow dx="0" dy=".4" stdDeviation=".4" flood-color="#4A1D12" flood-opacity=".55"/></filter>
+  <filter id="jxb" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1"/></filter>
+  <clipPath id="jxc"><path d="${BODY}"/></clipPath></defs>
+  <ellipse cx="70" cy="167" rx="50" ry="5.5" fill="#05020a" opacity=".6" filter="url(#jxsh)"/>
+  <ellipse cx="70" cy="165" rx="30" ry="3" fill="#F0A468" opacity=".28" filter="url(#jxsh)"/>
+  <path d="${BODY}" fill="url(#jxm)"/>
+  <path d="${BODY}" fill="url(#jxw)"/>
+  <g clip-path="url(#jxc)">${hearts}</g>
+  <path d="${BODY}" fill="url(#jxf)"/>
+  ${RM ? '' : '<g clip-path="url(#jxc)"><rect x="-30" y="40" width="20" height="140" fill="url(#jxsw)" transform="skewX(-14)"><animate attributeName="x" values="-30;200;200" keyTimes="0;.3;1" dur="9s" repeatCount="indefinite"/></rect></g>'}
+  <path d="M16 150C30 160 110 160 124 150" stroke="#fff" stroke-opacity=".28" stroke-width="1.2" fill="none"/>
+  <path d="M24 157C44 163 96 163 116 157" stroke="#FFD9C2" stroke-opacity=".35" stroke-width="1" fill="none"/>
+  <path d="M21 74C19 100 19 128 22 150" stroke="#fff" stroke-opacity=".45" stroke-width="3.4" stroke-linecap="round" fill="none" filter="url(#jxb)"/>
+  <path d="M22 76C20.5 100 20.5 126 23 148" stroke="#fff" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round" fill="none"/>
+  <path d="M24 58C30 53 38 51 44 49" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+  <path d="M120 80C121.5 102 121.5 124 119.5 144" stroke="#FFD9C2" stroke-opacity=".32" stroke-width="2" stroke-linecap="round" fill="none"/>
+  <path d="${BODY}" fill="none" stroke="url(#jxe)" stroke-width="1.1"/>
+  <rect x="45" y="30" width="50" height="12" rx="2.5" fill="url(#jxm)"/>
+  <rect x="45" y="30" width="50" height="12" rx="2.5" fill="url(#jxf)" stroke="url(#jxe)" stroke-width=".9"/>
+  <rect x="45" y="30" width="50" height="3.2" fill="#05020a" opacity=".35"/>
+  <path d="M48 39.5h44" stroke="#fff" stroke-opacity=".4" stroke-width=".8" stroke-linecap="round"/>
+  <rect x="38" y="15" width="64" height="17" rx="3.5" fill="url(#jxl)" filter="url(#jxbr)"/>
+  <rect x="38" y="28" width="64" height="4" rx="2" fill="#4A2518" opacity=".35"/>
+  <rect x="40" y="13" width="60" height="4.5" rx="2.2" fill="url(#jxlt)"/>
+  <rect x="60" y="6.5" width="20" height="8" rx="2.6" fill="url(#jxl)" filter="url(#jxbr)"/>
+  <rect x="61" y="6" width="18" height="2.4" rx="1.2" fill="url(#jxlt)"/>
+  <path d="M41 19h24" stroke="#fff" stroke-opacity=".6" stroke-width="1" stroke-linecap="round"/>
+  <rect x="38" y="15" width="64" height="17" rx="3.5" fill="none" stroke="#FFE7D8" stroke-opacity=".3" stroke-width=".6"/></svg>`;
+}
+function burst(x, y, n = 16){
+  const fx = document.getElementById('fx'); if (!fx) return;
+  const r = fx.getBoundingClientRect();
+  for (let i = 0; i < n; i++){
+    const e = document.createElement('span');
+    e.className = 'fly';
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
+    e.style.cssText = `left:${x - r.left - 12}px;top:${y - r.top - 10}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 120}px;--s:${.7 + Math.random() * .9};--r:${Math.random() * 80 - 40}deg`;
+    e.innerHTML = H(['#E8505B','#F2A9B5','#F57B84','#fff'][i % 4], 24);
+    fx.appendChild(e); setTimeout(() => e.remove(), 1700);
+  }
+}
+function chime(){
+  if (!S.set.sound) return;
+  try {
+    const C = chime.c || (chime.c = new (window.AudioContext || window.webkitAudioContext)());
+    [1046.5, 1318.5, 1568].forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), t0 = C.currentTime + i * .09;
+      o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.09, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + 1.4);
+      o.connect(g).connect(C.destination); o.start(t0); o.stop(t0 + 1.5); });
+  } catch(e) {}
+  try { navigator.vibrate && navigator.vibrate([12, 50, 20]); } catch(e) {}
+}
+
+
+
+const KEY = 'hd-app-v1', VERSION = '1.0 test';
+const okFrom = () => true;
+const jarSVG = n => jarLux(n);
+const SHORT = {savner:'Savner', ring:'Ring', hjerte:'Hjertet', stolt:'Stolt', svaer:'Svær dag'};
+const TEEN_BLOCK = ['kys', 'date'];
+const NO_REWARD = ['kram', 'kys', 'svaer'];
+const LOFTER = ['Kaffe', 'Kage', 'Frokost', 'Aftensmad', 'Opvasken i en uge', 'En tjeneste'];
+const COLS = ['#E8505B', '#7A5BA6', '#2F7A72', '#C0623A', '#3D6FA8', '#B07A3A', '#4A3D5C'];
+const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('');
+const NEWC = () => ({type:null, to:'', text:'', th:'plum', rw:false, lofte:'Kaffe', cond:''});
+const def = () => ({me:{name:'', id:uid(), age:null}, jar:[], sent:[], promises:[], set:{sound:true, hideInstall:false}, scr:'home', c:NEWC(), bookTab:'faet'});
+
+let S = load(), RX = null, VIEW = null, TOAST = '', LAST = null, CONFIRM = false, PROMPT = null;
+function load(){
+  try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 1 && d.s) return Object.assign(def(), d.s); } catch(e) {}
+  return def();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({v:1, s:S})); } catch(e) {} }
+const TEEN = () => S.me.age === 'ung';
+const onboarded = () => !!(S.me.name && S.me.age);
+
+// ---------- links: the HeartDrop travels inside the URL fragment (never sent to a server)
+const b64e = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; b.forEach(x => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); };
+const BASE = () => location.origin + location.pathname;
+const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+function cleanDrop(o){
+  if (!o || o.v !== 1 || typeof o.id !== 'string' || !T(o.t) || typeof o.m !== 'string' || !o.m.trim()) return null;
+  return {id:str(o.id, 24), t:o.t, m:str(o.m, 600), th: o.t === 'svaer' ? 'calm' : (THEMES[o.th] && o.th !== 'calm' ? o.th : 'plum'),
+    f:str(o.f, 40) || 'Nogen', fid:str(o.fid, 24), to:str(o.to, 40),
+    r: o.r && typeof o.r.w === 'string' && !NO_REWARD.includes(o.t) ? {w:str(o.r.w, 60), c:str(o.r.c, 120)} : null, ts: +o.ts || Date.now()};
+}
+function cleanReply(o){
+  if (!o || o.v !== 1 || typeof o.id !== 'string' || typeof o.x !== 'string' || !o.x.trim()) return null;
+  return {id:str(o.id, 24), x:str(o.x, 300), f:str(o.f, 40) || 'Nogen', fid:str(o.fid, 24), ts: +o.ts || Date.now()};
+}
+function readHash(){
+  const h = location.hash.slice(1), m = h.match(/^(d|r)=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try { const o = b64d(m[2]); const v = m[1] === 'd' ? cleanDrop(o) : cleanReply(o); return v ? {kind:m[1], v, opened:false} : {kind:'bad'}; } catch(e) { return {kind:'bad'}; }
+}
+function clearHash(){ try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} }
+async function shareLink(url, text){
+  if (navigator.share) { try { await navigator.share({title:'HeartDrop', text, url}); return 'shared'; } catch(e) { if (e && e.name === 'AbortError') return 'abort'; } }
+  try { await navigator.clipboard.writeText(text + '\n' + url); return 'copied'; } catch(e) { return 'manual'; }
+}
+
+// ---------- small helpers
+function greet(){ const h = new Date().getHours(); return h < 10 ? 'Godmorgen' : h < 17 ? 'Goddag' : 'Godaften'; }
+function ago(ts){ const m = Math.round((Date.now() - ts) / 6e4); if (m < 1) return 'lige nu'; if (m < 60) return `for ${m} min siden`; const h = Math.round(m / 60); if (h < 24) return `for ${h} ${h === 1 ? 'time' : 'timer'} siden`; const d = Math.round(h / 24); return d === 1 ? 'i går' : `for ${d} dage siden`; }
+const colOf = n => COLS[[...String(n)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLS.length];
+const av = (n, cls='') => `<span class="av ${cls}" style="background:${colOf(n || '?')}">${esc((n || '?')[0].toUpperCase())}</span>`;
+function toast(t){ TOAST = t; render(); clearTimeout(toast.t); toast.t = setTimeout(() => { TOAST = ''; render(); }, Math.max(2600, t.length * 45)); }
+const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let INSTALL = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; render(); });
+
+// ---------- screens
+function tabs(){
+  const b = (id, label, ic) => `<button data-a="go" data-v="${id}" class="${S.scr === id ? 'on' : ''}" aria-label="${label}">${ico(ic)}<span>${label}</span></button>`;
+  return `<nav class="tabs">${b('home', 'Hjem', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>')}
+  ${b('book', 'Hjertebog', '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M12 13l-2-2a1.4 1.4 0 1 1 2-1.9 1.4 1.4 0 1 1 2 1.9z"/>')}
+  <button data-a="new" aria-label="Send en HeartDrop"><span class="plus">${H('#fff', 26)}</span><span>Send</span></button>
+  ${b('me', 'Mig', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')}</nav>`;
+}
+function welcome(){
+  return `<div class="scr start"><div>
+  <div class="dots" style="display:inline-flex"><i></i><i></i>${H('var(--coral)', 34)}</div>
+  <h1>HeartDrop</h1><p style="font-size:20px;opacity:.9">Courage comes from the heart.</p>
+  <p style="margin-top:18px;opacity:.85;max-width:32ch">Send et kram, et tak eller et undskyld som et lille kort. Den, du sender til, behøver ikke appen.</p></div>
+  <div><label class="l" for="myname" style="color:#fff">Dit fornavn</label><input id="myname" autocomplete="given-name" maxlength="24" placeholder="Fx Sara" value="${esc(S.me.name)}">
+  <p style="font-weight:800;margin:16px 0 10px">Hvor gammel er du?</p>
+  <button class="btn" data-a="age" data-v="voksen">Jeg er 18 år eller ældre</button>
+  <button class="btn ghost" style="margin-top:10px" data-a="age" data-v="ung">Jeg er 14–17 år</button>
+  <p style="opacity:.7;font-size:13px;margin-top:12px">Testversion: alderen bekræftes ikke med MitID endnu. Under 18 får du HeartDrop Ung uden kys og dates.</p></div></div>`;
+}
+function installCard(){
+  if (standalone() || S.set.hideInstall) return '';
+  const how = INSTALL ? `<div style="margin-top:12px"><button class="btn" data-a="install">Installer HeartDrop</button></div>`
+    : isIOS() ? `<p class="steps"><i>1</i><span>Tryk på Del-knappen nederst i Safari.</span></p><p class="steps"><i>2</i><span>Vælg <b>Føj til hjemmeskærm</b>.</span></p>`
+    : `<p class="steps"><i>1</i><span>Åbn browserens menu (⋮).</span></p><p class="steps"><i>2</i><span>Vælg <b>Føj til startskærm</b> eller <b>Installer app</b>.</span></p>`;
+  return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>Læg HeartDrop på din hjemmeskærm</b><button class="linkb" style="min-height:0;padding:0" data-a="hideinstall" aria-label="Skjul">Skjul</button></div><p class="muted" style="font-size:14px;margin-top:4px">Så åbner den som en app, også uden internet.</p>${how}</div>`;
+}
+function home(){
+  const inn = S.promises.filter(p => p.dir === 'in' && !p.done).length;
+  const rows = S.sent.slice(0, 6).map(s => `<div class="row">${av(s.to || '?')}<div style="flex:1;min-width:0"><b>${esc(T(s.t).n)}${s.to ? ' til ' + esc(s.to) : ''}</b><p class="muted" style="font-size:14px">${s.reply ? esc(s.reply.f) + ': ' + esc(s.reply.x) : 'Venter på svar · sendt ' + ago(s.ts)}</p></div>${s.reply ? '' : `<button class="chip" data-a="reshare" data-v="${esc(s.id)}">Del igen</button>`}</div>`).join('');
+  return `<div class="scr"><p class="muted">${greet()}, ${esc(S.me.name)}</p><h1>Hvad vil du sige i dag?</h1>
+  <button class="btn" data-a="new" style="margin-top:14px">${H('#fff', 22)} Send en HeartDrop</button>
+  <button class="hero" data-a="go" data-v="book">${jarSVG()}<div><b>Din hjertebog</b><p class="s">${S.jar.length} ${S.jar.length === 1 ? 'varmt ord' : 'varme ord'} og ${inn} ${inn === 1 ? 'løfte' : 'løfter'} til gode.</p><span class="lnk">Åbn hjertebogen</span></div></button>
+  ${installCard()}
+  <h2>Sendt</h2>${rows ? `<div class="feed">${rows}</div>` : `<div class="panel empty">${H('var(--coral)', 30)}<b style="display:block;margin-top:8px">Du har ikke sendt noget endnu.</b><p class="muted" style="font-size:14px">Det første er det sværeste. Bagefter bliver det lettere.</p></div>`}
+  <div class="panel"><b>Sådan virker testen</b><p class="muted" style="font-size:14px;margin-top:4px">Du laver et kort, og HeartDrop laver et link. Send linket i Messenger, SMS eller WhatsApp. Modtageren åbner kortet i sin browser og kan svare med ét tryk.</p></div>
+  <p class="sample">HeartDrop ${VERSION}</p></div>`;
+}
+function picker(){
+  const fills = ['#FBE4EC', '#F9D2DA', '#F7B7C0', '#F4949D', '#F2737C'];
+  return `<div class="hgrid"><svg viewBox="0 0 360 330" aria-hidden="true"><path d="${HPATH}"/></svg>${HEART.filter(h => h[0] !== 'dare').map(([id, x, y]) => { const off = TEEN() && TEEN_BLOCK.includes(id); return `<button class="hb"${off ? ' disabled' : ''} style="left:${x}%;top:${y}%;background:${fills[Math.min(4, Math.floor(y / 20))]}" data-a="pick" data-v="${id}">${ico(IC[id])}<span>${esc(SHORT[id] || T(id).n)}</span></button>`; }).join('')}</div>`;
+}
+function sendWhy(){ const c = S.c; if (!c.type) return 'Vælg, hvad du vil sige.'; if (!c.text.trim()) return 'Skriv en besked, eller vælg en startsætning.'; return ''; }
+function compose(){
+  const c = S.c, t = c.type && T(c.type), calm = t && t.calm, canRw = t && !NO_REWARD.includes(c.type);
+  if (!canRw) c.rw = false;
+  return `<div class="scr ${calm ? 'calmscr' : ''}">
+  <div class="top"><button class="back" data-a="go" data-v="home" aria-label="Tilbage">${ico('<path d="M15 5l-7 7 7 7"/>')}</button><b style="flex:1">Ny HeartDrop</b>${t ? '<button class="chip" data-a="clear">Ryd</button>' : ''}</div>
+  <h1>${t ? esc(t.n) : 'Hvad vil du sige?'}</h1>
+  ${t ? '' : `<p class="muted">Tryk på et ønske i hjertet</p>${picker()}${TEEN() ? '<p class="note" style="text-align:center">Kys og date er ikke med i HeartDrop Ung.</p>' : ''}`}
+  ${t ? `<label class="l" for="toname">Til (fornavn, valgfrit)</label><input id="toname" maxlength="40" placeholder="Fx Mie" value="${esc(c.to)}">
+  <label class="l">Startsætninger, hvis ordene driller</label><div class="chips">${t.s.map((x, i) => `<button class="chip ${c.text === x ? 'on' : ''}" data-a="sug" data-v="${i}">${esc(x)}</button>`).join('')}</div>
+  <label class="l" for="msg">Din besked</label><textarea id="msg" maxlength="600" placeholder="Skriv med dine egne ord …">${esc(c.text)}</textarea>
+  ${calm ? '' : `<label class="l">Vælg kort</label><div class="sws">${Object.entries(THEMES).filter(([k]) => k !== 'calm').map(([k, v]) => `<button class="sw2 ${c.th === k ? 'on' : ''}" data-a="th" data-v="${k}" aria-pressed="${c.th === k}"><span class="c" style="background:${v.bg}"></span>${v.n}</button>`).join('')}</div>`}
+  <label class="l">Sådan ser ${c.to ? esc(c.to) : 'modtageren'} det</label>
+  <div id="prev">${card(calm ? 'calm' : c.th, c.type, c.text, S.me.name, c.to)}</div>
+  ${canRw ? `<div class="panel"><div class="sw"><div><b>Tilføj et løfte</b><p class="muted" style="font-size:14px">Fx en kaffe, når du ses. Ingen penge.</p></div><button class="tog" role="switch" aria-checked="${c.rw}" aria-label="Tilføj et løfte" data-a="rw"></button></div>
+    ${c.rw ? `<div class="chips" style="margin-top:10px">${LOFTER.map(x => `<button class="chip ${c.lofte === x ? 'on' : ''}" data-a="lofte" data-x="${esc(x)}">${esc(x)}</button>`).join('')}</div><label class="l" for="cond">Hvis … (valgfrit)</label><input id="cond" maxlength="120" placeholder="Fx du løber 5 km inden søndag" value="${esc(c.cond)}">` : ''}</div>` : ''}
+  <div class="sendbar"><button class="btn" data-a="send" ${sendWhy() ? 'disabled' : ''}>${H('#fff', 22)} Lav link og send</button><p class="why" id="sendwhy">${esc(sendWhy())}</p></div>` : ''}
+  </div>`;
+}
+function sentOver(){
+  const s = LAST;
+  return `<div class="over"><div class="dots"><i></i><i></i>${H('var(--coral)', 34)}</div>
+  <div class="fade"><h1 style="font-size:32px">Klar${s.to ? ' til ' + esc(s.to) : ''}</h1><p style="opacity:.85;margin-top:6px">Det krævede mod. Godt gået, ${esc(S.me.name)}.</p>
+  <p style="opacity:.75;margin-top:14px;font-size:15px">Send linket i Messenger, SMS eller WhatsApp. ${s.to ? esc(s.to) : 'Modtageren'} åbner et forseglet kort, der folder sig ud med et lille hjerteregn.</p>
+  <label class="l" for="linkbox" style="color:#fff;opacity:.8">Dit link</label><input id="linkbox" readonly value="${esc(s.url)}" style="font-size:13px"></div>
+  <div class="fade" style="width:100%;display:grid;gap:10px"><button class="btn" data-a="reshare" data-v="${esc(s.id)}">Del linket</button><button class="btn ghost" data-a="copy" data-v="${esc(s.id)}">Kopiér linket</button><button class="btn ghost" data-a="donesend">Færdig</button></div></div>`;
+}
+function receive(){
+  if (RX.kind === 'bad') return `<div class="scr"><h1>Linket virker ikke</h1><p class="muted">Det ser ud til, at linket er blevet klippet over. Bed afsenderen om at sende det igen.</p><div style="margin-top:16px"><button class="btn" data-a="leave">Gå til HeartDrop</button></div></div>`;
+  if (RX.kind === 'r') return replyIn();
+  const d = RX.v, own = d.fid && d.fid === S.me.id, known = S.jar.find(j => j.id === d.id);
+  if (!RX.opened && !known && !own) return `<div class="scr"><h1>Til dig${d.to ? ', ' + esc(d.to) : ''}</h1><p class="muted">${esc(d.f)} har sendt dig noget, der kan være svært at sige.</p>
+  <button class="env" data-a="openrx" style="margin-top:22px" aria-label="Åbn kortet fra ${esc(d.f)}"><span class="flap"></span><span class="seal">${H('#fff', 24)}</span><span class="et">${esc(d.f)} har sendt dig noget<small>Tryk for at åbne</small></span></button>
+  <p class="note" style="text-align:center;margin-top:16px">Kortet ligger i selve linket. Det gemmes kun på din telefon.</p></div>`;
+  const item = known || {};
+  const replies = (REPLIES[d.t] || []).map(r => `<button class="chip" data-a="reply" data-x="${esc(r.x)}">${esc(r.x)}</button>`).join('');
+  return `<div class="scr">${own ? '<div class="done" style="margin-bottom:12px">Det her er dit eget kort. Sådan ser det ud for modtageren.</div>' : ''}
+  <h1>${own ? 'Dit kort' : 'Fra ' + esc(d.f)}</h1>
+  <div style="margin-top:14px">${card(d.th, d.t, d.m, d.f, d.to, RX.anim ? 'unfold' : '')}</div>
+  ${d.r ? `<div class="reward" style="margin-top:12px">Løfte: <b>${esc(d.r.w)}</b>${d.r.c ? ' når du har: ' + esc(d.r.c) : ''}. Det ligger i din hjertebog.</div>` : ''}
+  ${own ? '' : item.replied ? `<div class="done" style="margin-top:12px">Du svarede: ${esc(item.replied)}</div><div style="margin-top:10px"><button class="btn ghost" data-a="reshareReply">Del dit svar igen</button></div>` : `<h2>Svar ${esc(d.f)}</h2>
+  ${S.me.name ? '' : '<label class="l" for="rxname">Dit fornavn</label><input id="rxname" maxlength="24" autocomplete="given-name" placeholder="Så ved ' + esc(d.f) + ', hvem der svarer">'}
+  <div class="chips" style="margin-top:10px">${replies}</div>
+  <label class="l" for="rxown">Eller skriv dit eget svar</label><input id="rxown" maxlength="300" placeholder="Skriv kort …"><div style="margin-top:10px"><button class="btn dark" data-a="replyown">Send dit svar</button></div>`}
+  <div style="margin-top:22px;display:grid;gap:10px">${own ? '' : `<button class="btn ghost" data-a="backto">Send noget tilbage til ${esc(d.f)}</button>`}<button class="btn ghost" data-a="leave">${onboarded() ? 'Gå til forsiden' : 'Lav din egen HeartDrop'}</button></div>
+  <p class="sample">HeartDrop ${VERSION}</p></div>`;
+}
+function replyIn(){
+  const r = RX.v, s = S.sent.find(x => x.id === r.id);
+  return `<div class="scr"><h1>${esc(r.f)} har svaret</h1>
+  <div class="replybub unfold-in">${esc(r.x)}</div>
+  ${s ? `<p class="muted" style="margin-top:16px">Svar på dit kort:</p><div style="margin-top:8px">${card(s.th, s.t, s.m, S.me.name, s.to)}</div>` : '<p class="note" style="margin-top:14px">Kortet blev sendt fra en anden telefon, så det ligger ikke her.</p>'}
+  <div style="margin-top:20px;display:grid;gap:10px"><button class="btn" data-a="backto2">Send noget tilbage til ${esc(r.f)}</button><button class="btn ghost" data-a="leave">Gå til forsiden</button></div></div>`;
+}
+function book(){
+  const t = S.bookTab;
+  const seg = `<div class="seg seg3">${[['faet', 'Fået'], ['sendt', 'Sendt'], ['lofter', 'Løfter']].map(([k, n]) => `<button class="${t === k ? 'on' : ''}" data-a="book" data-v="${k}">${n}</button>`).join('')}</div>`;
+  let body;
+  if (t === 'faet') body = S.jar.length ? `<div class="jarw">${S.jar.map((j, i) => `<button class="cardbtn" data-a="view" data-v="faet:${i}" aria-label="Åbn kortet fra ${esc(j.from)}">${card(j.th, j.type, j.text, j.from, '')}</button>`).join('')}</div>` : `<div class="panel empty">${H('var(--coral)', 30)}<b style="display:block;margin-top:8px">Her samles de varme ord, du får.</b><p class="muted" style="font-size:14px">Når nogen sender dig en HeartDrop, og du åbner den, lander den her.</p></div>`;
+  else if (t === 'sendt') body = S.sent.length ? `<div class="jarw">${S.sent.map((s, i) => `<button class="cardbtn" data-a="view" data-v="sendt:${i}" aria-label="Åbn kortet${s.to ? ' til ' + esc(s.to) : ''}">${card(s.th, s.t, s.m, S.me.name, s.to)}</button>`).join('')}</div>` : `<div class="panel empty"><b>Du har ikke sendt noget endnu.</b></div>`;
+  else { const row = p => `<div class="row" style="margin-top:8px">${av(p.who)}<div style="flex:1"><b>${esc(p.what)} ${p.dir === 'in' ? 'fra' : 'til'} ${esc(p.who)}</b><p class="muted" style="font-size:14px">${esc(p.why)}</p></div>${p.done ? '<span class="done" style="padding:8px 12px">Indfriet</span>' : `<button class="chip on" data-a="indfri" data-v="${esc(p.id)}">${p.dir === 'in' ? 'Indfriet' : 'Givet'}</button>`}</div>`;
+    const inn = S.promises.filter(p => p.dir === 'in'), out = S.promises.filter(p => p.dir === 'out');
+    body = `<h2>Til gode</h2>${inn.length ? inn.map(row).join('') : '<p class="muted">Ingen løfter til gode endnu.</p>'}<h2>Du skylder</h2>${out.length ? out.map(row).join('') : '<p class="muted">Du skylder ingen noget.</p>'}`; }
+  return `<div class="scr"><h1>Hjertebogen</h1><p class="muted">Alt det varme, du har fået og givet.</p>${seg}<div style="margin-top:14px">${body}</div></div>`;
+}
+function me(){
+  return `<div class="scr"><h1>Mig</h1>
+  <div class="panel"><label class="l" for="mename" style="margin-top:0">Dit fornavn</label><input id="mename" maxlength="24" value="${esc(S.me.name)}">
+  <p class="note">${TEEN() ? 'Du bruger HeartDrop Ung (14–17 år).' : 'Du bruger HeartDrop for voksne.'}</p></div>
+  <div class="panel"><div class="sw"><div><b>Lyd og vibration</b><p class="muted" style="font-size:14px">En blød klokke, når et kort åbnes</p></div><button class="tog" role="switch" aria-checked="${S.set.sound}" aria-label="Lyd og vibration" data-a="sound"></button></div></div>
+  <div class="panel"><b>Inviter en ven</b><p class="muted" style="font-size:14px;margin-top:4px">Del linket til HeartDrop, så de også kan sende.</p><div style="margin-top:10px"><button class="btn dark" data-a="invite">Del HeartDrop</button></div></div>
+  <div class="panel"><b>Privatliv i testversionen</b><p class="muted" style="font-size:14px;margin-top:4px">Der er ingen server og ingen konto. Et kort ligger i selve linket, så alle, der får linket, kan læse det. Din hjertebog gemmes kun i denne browser på denne telefon. Sletter du browserdata, forsvinder den.</p></div>
+  <div class="panel"><b>Det kommer i den rigtige app</b><p class="muted" style="font-size:14px;margin-top:4px">Konto og login, MitID-aldersbekræftelse, notifikationer, AI-coachen, savne-barometret og at hjertebogen følger dig på tværs af telefoner.</p></div>
+  <div style="margin-top:16px"><button class="btn ghost" data-a="wipe">${CONFIRM ? 'Tryk igen for at slette alt' : 'Slet alle mine data'}</button></div>
+  <p class="sample">HeartDrop ${VERSION}</p></div>`;
+}
+function viewer(){
+  if (!VIEW) return '';
+  const it = viewItem(); if (!it) return '';
+  return `<div class="viewer" role="dialog" aria-modal="true" aria-label="Kortet i fuld skærm">
+  ${VIEW.img ? `<img src="${VIEW.img}" alt="Kortet som billede">` : card(it.th, it.type, it.text, it.from, it.to, 'unfold')}
+  <p class="vnote">${VIEW.img ? 'Hold fingeren på billedet for at gemme det, eller del det herunder.' : esc(ago(it.ts))}</p>
+  <button class="btn" data-a="img">${VIEW.img ? 'Del billedet' : 'Lav et billede af kortet'}</button>
+  <button class="btn ghost" data-a="viewx">Luk</button></div>`;
+}
+function viewItem(){
+  const [k, i] = VIEW.k.split(':');
+  if (k === 'faet') { const j = S.jar[+i]; return j && {th:j.th, type:j.type, text:j.text, from:j.from, to:'', ts:j.ts}; }
+  const s = S.sent[+i]; return s && {th:s.th, type:s.t, text:s.m, from:S.me.name, to:s.to, ts:s.ts};
+}
+const CVT = {plum:['#3A2452','#2B1B3D'], rose:['#FFE7E5','#F2A9B5'], sunset:['#FFC896','#E8505B'], night:['#1C2748','#3E2C60'], calm:['#F1F7F5','#D3E6E1']};
+function cardImage(it){
+  const W = 1080, Hh = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hh;
+  const g = c.getContext('2d'), th = THEMES[it.th] ? it.th : 'plum', t = THEMES[th], [a, b] = CVT[th] || CVT.plum, F = 'Nunito, system-ui, sans-serif';
+  const gr = g.createLinearGradient(0, 0, W, Hh); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+  if (th === 'night') { g.fillStyle = '#ffffffaa'; for (let i = 0; i < 70; i++) { g.beginPath(); g.arc((i * 373) % W, (i * 619) % Hh, (i % 3) + 1, 0, 7); g.fill(); } }
+  g.fillStyle = t.acc; g.font = `900 44px ${F}`; g.fillText(T(it.type).n.toUpperCase(), 96, 150);
+  g.fillStyle = t.ink;
+  const maxW = W - 192, wrap = size => { g.font = `900 ${size}px ${F}`; const out = []; let ln = '';
+    for (const w of String(it.text).split(/\s+/)) { const tst = ln ? ln + ' ' + w : w; if (g.measureText(tst).width > maxW && ln) { out.push(ln); ln = w; } else ln = tst; }
+    if (ln) out.push(ln); return out; };
+  let fs = 96, lines = wrap(fs); while (lines.length * fs * 1.2 > 760 && fs > 44) { fs -= 6; lines = wrap(fs); }
+  const top = 260 + (760 - lines.length * fs * 1.2) / 2;
+  lines.forEach((l, i) => g.fillText(l, 96, top + (i + 1) * fs * 1.2 - fs * .25));
+  g.font = `800 44px ${F}`; g.fillText((it.to ? 'Til ' + it.to + '  ·  ' : '') + 'Fra ' + it.from, 96, Hh - 190);
+  g.save(); g.translate(W - 150, Hh - 205); g.fillStyle = t.acc; g.fill(new Path2D(HP)); g.restore();
+  g.globalAlpha = .7; g.font = `900 40px ${F}`; g.fillText('HeartDrop', 96, Hh - 96); g.globalAlpha = 1;
+  return c;
+}
+
+function render(){
+  const app = $('#app'), keep = document.activeElement && document.activeElement.id;
+  let body;
+  if (RX) body = receive();
+  else if (!onboarded()) body = welcome();
+  else if (S.scr === 'compose') body = compose() + tabs();
+  else body = ({home, book, me})[S.scr in {home:1, book:1, me:1} ? S.scr : 'home']() + tabs();
+  app.innerHTML = body + (LAST ? sentOver() : '') + viewer() + (TOAST ? `<div class="toast" role="status" data-a="toastx">${esc(TOAST)}</div>` : '');
+  save();
+  const modal = (VIEW && $('.viewer')) || (LAST && $('.over'));
+  if (modal) { app.querySelectorAll(':scope > .scr, :scope > .tabs').forEach(e => { e.inert = true; }); if (!modal.contains(document.activeElement)) { const f = modal.querySelector('.btn'); f && f.focus({preventScroll:true}); } }
+  else if (keep && $('#' + keep)) { const el = $('#' + keep); el.focus({preventScroll:true}); if (el.setSelectionRange && el.value !== undefined) el.setSelectionRange(el.value.length, el.value.length); }
+}
+function go(scr){ S.scr = scr; VIEW = null; render(); const sc = $('.scr'); if (sc) sc.scrollTop = 0; }
+
+const A = {
+  toastx(){ clearTimeout(toast.t); TOAST = ''; render(); },
+  age(v){ const n = ($('#myname') || {}).value || S.me.name; if (!n.trim()) { toast('Skriv dit fornavn først.'); $('#myname') && $('#myname').focus(); return; } S.me.name = n.trim(); S.me.age = v; go('home'); },
+  go(v){ go(v); },
+  new(){ go('compose'); },
+  clear(){ S.c = NEWC(); render(); },
+  pick(v){ if (TEEN() && TEEN_BLOCK.includes(v)) return; const keepTo = S.c.to; S.c = NEWC(); S.c.to = keepTo; S.c.type = v; if (T(v).calm) S.c.th = 'calm'; render(); $('.scr') && ($('.scr').scrollTop = 0); },
+  sug(v){ S.c.text = T(S.c.type).s[+v]; render(); },
+  th(v){ S.c.th = v; render(); },
+  rw(){ S.c.rw = !S.c.rw; render(); },
+  lofte(v, el){ S.c.lofte = el.dataset.x; render(); },
+  async send(){
+    const c = S.c; if (sendWhy()) return;
+    const drop = {v:1, id:uid(), t:c.type, m:c.text.trim(), th: T(c.type).calm ? 'calm' : c.th, f:S.me.name, fid:S.me.id, to:c.to.trim(), r: c.rw ? {w:c.lofte, c:c.cond.trim()} : null, ts:Date.now()};
+    const url = BASE() + '#d=' + b64e(drop);
+    const s = Object.assign({}, drop, {url, reply:null});
+    S.sent.unshift(s);
+    if (drop.r) S.promises.unshift({id:uid(), dir:'out', who: drop.to || 'modtageren', what:drop.r.w, why: drop.r.c ? 'Når ' + (drop.to || 'modtageren') + ' har: ' + drop.r.c : drop.m, done:false});
+    S.c = NEWC(); LAST = s; chime(); render();
+    const how = await shareLink(url, `${S.me.name} har sendt dig en HeartDrop. Åbn den her:`);
+    if (how === 'copied') toast('Linket er kopieret. Sæt det ind i Messenger, SMS eller WhatsApp.');
+    else if (how === 'manual') toast('Kopiér linket herunder, og send det.');
+  },
+  async reshare(v){ const s = S.sent.find(x => x.id === v); if (!s) return; const how = await shareLink(s.url, `${S.me.name} har sendt dig en HeartDrop. Åbn den her:`); if (how === 'copied') toast('Linket er kopieret.'); else if (how === 'manual') toast('Kopiér linket fra din Sendt-liste.'); },
+  async copy(v){ const s = S.sent.find(x => x.id === v); if (!s) return; try { await navigator.clipboard.writeText(s.url); toast('Linket er kopieret.'); } catch(e) { const i = $('#linkbox'); if (i) { i.select(); } toast('Marker linket og kopiér det.'); } },
+  donesend(){ LAST = null; go('home'); },
+  openrx(v, el){
+    const d = RX.v, b = el.getBoundingClientRect();
+    if (!S.jar.find(j => j.id === d.id)) {
+      S.jar.unshift({id:d.id, type:d.t, text:d.m, th:d.th, from:d.f, fid:d.fid, to:d.to, r:d.r, ts:Date.now()}); S.jarNew = Date.now();
+      if (d.r) S.promises.unshift({id:uid(), dir:'in', who:d.f, what:d.r.w, why: d.r.c ? 'Når du har: ' + d.r.c : d.m, done:false});
+    }
+    RX.opened = true; RX.anim = true; chime(); render(); burst(b.left + b.width / 2, b.top + b.height / 2, 18); setTimeout(() => { if (RX) RX.anim = false; }, 900);
+  },
+  reply(v, el){ A.doReply(el.dataset.x); },
+  replyown(){ const t = (($('#rxown') || {}).value || '').trim(); if (!t) { toast('Skriv dit svar først.'); return; } A.doReply(t); },
+  async doReply(x){
+    const d = RX.v, nmEl = $('#rxname');
+    if (nmEl) { const n = nmEl.value.trim(); if (!n) { toast('Skriv dit fornavn, så ' + d.f + ' ved, hvem der svarer.'); nmEl.focus(); return; } S.me.name = n; }
+    const rep = {v:1, id:d.id, x, f:S.me.name, fid:S.me.id, ts:Date.now()};
+    const url = BASE() + '#r=' + b64e(rep), item = S.jar.find(j => j.id === d.id);
+    if (item) { item.replied = x; item.replyUrl = url; }
+    render();
+    const how = await shareLink(url, `${S.me.name} har svaret på din HeartDrop:`);
+    if (how === 'copied') toast('Svaret er kopieret. Sæt det ind i jeres samtale.'); else if (how === 'manual') toast('Kopiér linket og send det til ' + d.f + '.'); else if (how === 'shared') toast('Svaret er sendt.');
+  },
+  async reshareReply(){ const item = S.jar.find(j => j.id === RX.v.id); if (!item || !item.replyUrl) return; const how = await shareLink(item.replyUrl, `${S.me.name} har svaret på din HeartDrop:`); if (how === 'copied') toast('Svaret er kopieret.'); },
+  backto(){ const f = RX.v.f; RX = null; clearHash(); S.c = NEWC(); S.c.to = f; if (!onboarded()) { render(); return; } go('compose'); },
+  backto2(){ const f = RX.v.f; RX = null; clearHash(); S.c = NEWC(); S.c.to = f; go('compose'); },
+  leave(){ RX = null; clearHash(); go('home'); },
+  book(v){ S.bookTab = v; render(); },
+  view(v){ VIEW = {k:v}; render(); },
+  viewx(){ const k = VIEW && VIEW.k; if (VIEW && VIEW.img) URL.revokeObjectURL(VIEW.img); VIEW = null; render(); const b = k && document.querySelector(`[data-a=view][data-v="${k}"]`); b && b.focus({preventScroll:true}); },
+  async img(){
+    const it = viewItem(); if (!it) return;
+    if (!VIEW.img) { let blob = null; try { const cv = cardImage(it); blob = await new Promise(r => cv.toBlob(r, 'image/png')); } catch(e) { blob = null; } if (!blob) { toast('Billedet kunne ikke laves i denne browser.'); return; } VIEW.blob = blob; VIEW.img = URL.createObjectURL(blob); render(); return; }
+    try { const file = new File([VIEW.blob], 'heartdrop-kort.png', {type:'image/png'}); if (navigator.canShare && navigator.canShare({files:[file]})) { await navigator.share({files:[file], title:'HeartDrop'}); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = VIEW.img; a.download = 'heartdrop-kort.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Billedet er hentet. Ellers: hold fingeren på billedet og gem det.');
+  },
+  indfri(v){ const p = S.promises.find(x => x.id === v); if (!p) return; p.done = true; toast(p.dir === 'in' ? 'Indfriet. Husk at sige tak.' : 'Godt holdt.'); },
+  sound(){ S.set.sound = !S.set.sound; render(); },
+  hideinstall(){ S.set.hideInstall = true; render(); },
+  async install(){ if (!INSTALL) return; INSTALL.prompt(); try { await INSTALL.userChoice; } catch(e) {} INSTALL = null; render(); },
+  async invite(){ const how = await shareLink(BASE(), `${S.me.name} vil gerne sende dig en HeartDrop. Prøv appen her:`); if (how === 'copied') toast('Linket til HeartDrop er kopieret.'); },
+  wipe(){ if (!CONFIRM) { CONFIRM = true; render(); setTimeout(() => { CONFIRM = false; render(); }, 4000); return; } try { localStorage.removeItem(KEY); } catch(e) {} location.replace(location.pathname); }
+};
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const f = A[b.dataset.a]; if (f) f(b.dataset.v, b); });
+document.addEventListener('input', e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === 'msg') { S.c.text = v; const pv = $('#prev .cm'); if (pv) pv.textContent = v || 'Din besked vises her …'; const s = $('[data-a=send]'); if (s) { const w = sendWhy(); s.disabled = !!w; const h = $('#sendwhy'); if (h) h.textContent = w; } save(); }
+  if (id === 'toname') { S.c.to = v; save(); }
+  if (id === 'cond') { S.c.cond = v; save(); }
+  if (id === 'mename' && v.trim()) { S.me.name = v.trim(); save(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && VIEW) A.viewx(); });
+window.addEventListener('hashchange', () => { const r = readHash(); if (r) { RX = r; handleIncomingReply(); render(); } });
+function handleIncomingReply(){
+  if (!RX || RX.kind !== 'r') return;
+  const r = RX.v, s = S.sent.find(x => x.id === r.id);
+  if (s && (!s.reply || s.reply.ts !== r.ts)) { s.reply = {x:r.x, f:r.f, ts:r.ts}; chime(); }
+}
+
+RX = readHash(); handleIncomingReply();
+render();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+</script>
+</body>
+</html>
